@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UD.03 Computación en la Nube | 1665 DASP - 1º Mecatrónica Industrial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        warmBg: '#F8F7F4',
+                        techBlue: '#0F3D5E',
+                        skyTech: '#0284C7',
+                        copperAmber: '#D97706',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8F7F4;
+        }
+        @keyframes pulseFlow {
+            0% { stroke-dashoffset: 24; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .data-stream {
+            stroke-dasharray: 6 6;
+            animation: pulseFlow 0.8s linear infinite;
+        }
+        @keyframes coinDrop {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(42px) scale(0.8); opacity: 0; }
+        }
+        .coin-anim {
+            animation: coinDrop 0.9s infinite ease-in;
+        }
+        .coin-anim-delay {
+            animation: coinDrop 0.9s infinite ease-in 0.45s;
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #D97706;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 61, 94, 0.35);
+            cursor: pointer;
+            margin-top: -7px;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        .tab-active {
+            background-color: #0284C7;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-[#F8F7F4] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- BARRA SUPERIOR FIJA (IDENTIDAD INDUSTRIAL Y GAMIFICACIÓN)             -->
+    <!-- ===================================================================== -->
+    <header class="bg-[#0F3D5E] text-white shadow-lg sticky top-0 z-50 border-b border-sky-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+            <!-- Título e Institución -->
+            <div class="flex items-center gap-3 w-full lg:w-auto">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0284C7] to-sky-900 flex items-center justify-center shadow-inner border border-sky-400/30 shrink-0">
+                    <i class="fa-solid fa-cloud-arrow-up text-xl text-white"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-mono uppercase tracking-wider bg-[#D97706]/25 text-amber-200 border border-[#D97706]/50 px-2 py-0.5 rounded-md font-bold">
+                            1665 DASP · UD.03
+                        </span>
+                        <span class="text-xs text-sky-200">1º Mecatrónica Industrial · I.E.S. La Campiña</span>
+                    </div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
+                        Computación en la Nube · Laboratorio Interactivo
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Panel de XP, Insignia Dinámica y Estado de Nube -->
+            <div class="flex flex-wrap items-center gap-3 bg-slate-900/50 px-3.5 py-2 rounded-xl border border-sky-800/80 w-full lg:w-auto justify-between lg:justify-end">
+                <!-- Puntos XP -->
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-[#D97706]"></i>
+                    <div>
+                        <p class="text-[10px] text-sky-300 uppercase font-bold leading-none">Puntos XP</p>
+                        <p id="header-xp" class="text-xs sm:text-sm font-bold font-mono text-amber-300">0 XP</p>
+                    </div>
+                </div>
+
+                <div class="h-6 w-px bg-sky-800"></div>
+
+                <!-- Nivel / Insignia Dinámica -->
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-medal text-sky-400"></i>
+                    <div>
+                        <p class="text-[10px] text-sky-300 uppercase font-bold leading-none">Nivel / Insignia</p>
+                        <p id="header-rank" class="text-xs font-bold text-white">Aprendiz Cloud</p>
+                    </div>
+                </div>
+
+                <div class="h-6 w-px bg-sky-800 hidden sm:block"></div>
+
+                <!-- Estado de Conexión con la Nube -->
+                <div class="flex items-center gap-2">
+                    <span id="header-cloud-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <div>
+                        <p class="text-[10px] text-sky-300 uppercase font-bold leading-none">Estado Nube</p>
+                        <p id="header-cloud-status" class="text-xs font-mono font-bold text-emerald-300">ONLINE</p>
+                    </div>
+                </div>
+
+                <div class="h-6 w-px bg-sky-800"></div>
+
+                <!-- Progreso General -->
+                <div class="flex items-center gap-2">
+                    <div class="w-16 sm:w-20 h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="header-progress-bar" class="h-full bg-gradient-to-r from-[#0284C7] to-[#D97706] transition-all duration-500" style="width: 10%"></div>
+                    </div>
+                    <span id="header-progress-text" class="text-xs font-mono text-sky-200 font-bold">10%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- NAVEGACIÓN POR 5 PESTAÑAS PRINCIPALES -->
+        <nav class="bg-[#0a2b42] border-t border-sky-900/80 overflow-x-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-2 py-2 min-w-max">
+                <button onclick="switchModule(1)" id="nav-btn-1" class="tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-md bg-white/20 flex items-center justify-center text-xs font-mono">1</span>
+                    <span>1. Pilares y Evolución</span>
+                </button>
+                <button onclick="switchModule(2)" id="nav-btn-2" class="text-sky-100 hover:bg-sky-900/70 hover:text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-md bg-sky-900 flex items-center justify-center text-xs font-mono">2</span>
+                    <span>2. Modelos de Nube</span>
+                </button>
+                <button onclick="switchModule(3)" id="nav-btn-3" class="text-sky-100 hover:bg-sky-900/70 hover:text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-md bg-sky-900 flex items-center justify-center text-xs font-mono">3</span>
+                    <span>3. Lab Cloud / Fog / Edge / Mist</span>
+                </button>
+                <button onclick="switchModule(4)" id="nav-btn-4" class="text-sky-100 hover:bg-sky-900/70 hover:text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-md bg-sky-900 flex items-center justify-center text-xs font-mono">4</span>
+                    <span>4. Casos Prácticos y Test</span>
+                </button>
+                <button onclick="switchModule(5)" id="nav-btn-5" class="text-sky-100 hover:bg-sky-900/70 hover:text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 border border-[#D97706]/50">
+                    <span class="w-5 h-5 rounded-md bg-[#D97706]/30 text-amber-200 flex items-center justify-center text-xs font-mono">5</span>
+                    <i class="fa-brands fa-google-drive text-amber-300"></i>
+                    <span>5. Envío a Drive (Automático)</span>
+                    <span id="nav-send-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Pendiente</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENEDOR PRINCIPAL DE LAS 5 PESTAÑAS                                -->
+    <!-- ===================================================================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+        <!-- ================================================================= -->
+        <!-- PESTAÑA 1: PILARES Y EVOLUCIÓN                                    -->
+        <!-- ================================================================= -->
+        <section id="module-1" class="space-y-8">
+            <!-- Analogía de la Factura de la Luz y Comparativa Comprar vs Alquilar -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#0284C7]">Bloque 01 · Concepto Fundamental</span>
+                        <h2 class="text-2xl font-extrabold text-[#0F3D5E] mt-1">¿Qué tienen en común la nube y la factura de la luz?</h2>
+                        <p class="text-slate-600 text-sm mt-1 max-w-3xl">
+                            Igual que con la electricidad, <strong>solo pagas por los recursos informáticos que consumes</strong>, justo cuando los necesitas. Es un cambio total de mentalidad: dejar de <em>poseer</em> infraestructura para pasar a <em>consumir</em> servicios y centrarse en la innovación.
+                        </p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3 shrink-0">
+                        <i class="fa-solid fa-lightbulb text-2xl text-[#D97706]"></i>
+                        <div class="text-xs text-amber-950">
+                            <p class="font-bold">Cambio de Mentalidad</p>
+                            <p>De CAPEX (inversión fija en hierro)<br>a OPEX (pago flexible por consumo).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparativa Visual: Comprar y Mantener vs Alquilar y Usar -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-slate-100/80 border border-slate-300 flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-slate-700 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-server"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-mono uppercase font-bold text-slate-500">Modelo Tradicional</span>
+                            <h3 class="font-extrabold text-slate-900 text-base">Comprar y Mantener</h3>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Exige una fuerte inversión inicial en servidores propios, espacio físico climatizado, licencias, consumo eléctrico 24/7 y personal técnico de mantenimiento.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-sky-50/80 border border-sky-200 flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-[#0284C7] text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-cloud"></i>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-mono uppercase font-bold text-[#0284C7]">Computación en la Nube</span>
+                            <h3 class="font-extrabold text-[#0F3D5E] text-base">Alquilar y Usar</h3>
+                            <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                                Simplemente se alquilan los recursos (cómputo, red, almacenamiento) a un proveedor a través de Internet, escalando al instante y ahorrando costes fijos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Línea Temporal Interactiva -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h3 class="text-lg font-bold text-[#0F3D5E] flex items-center gap-2">
+                        <i class="fa-solid fa-timeline text-[#0284C7]"></i>
+                        Evolución Histórica de la Computación
+                    </h3>
+                    <span class="text-xs text-slate-500 bg-slate-100 px-3 py-1 rounded-full">Haz clic en cada etapa para explorar</span>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+                    <button onclick="selectEra(0)" id="era-btn-0" class="era-btn p-4 rounded-xl border-2 border-[#0284C7] bg-sky-50 text-left transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono font-bold text-[#0284C7] text-sm">1960s</span>
+                            <i class="fa-solid fa-server text-[#0284C7]"></i>
+                        </div>
+                        <p class="font-bold text-slate-900 text-sm mt-1">Mainframes Compartidos</p>
+                    </button>
+                    <button onclick="selectEra(1)" id="era-btn-1" class="era-btn p-4 rounded-xl border-2 border-slate-200 hover:border-sky-300 bg-white text-left transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono font-bold text-slate-500 text-sm">1990s</span>
+                            <i class="fa-solid fa-layer-group text-slate-400"></i>
+                        </div>
+                        <p class="font-bold text-slate-900 text-sm mt-1">Virtualización</p>
+                    </button>
+                    <button onclick="selectEra(2)" id="era-btn-2" class="era-btn p-4 rounded-xl border-2 border-slate-200 hover:border-sky-300 bg-white text-left transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono font-bold text-slate-500 text-sm">2000s</span>
+                            <i class="fa-solid fa-cloud text-slate-400"></i>
+                        </div>
+                        <p class="font-bold text-slate-900 text-sm mt-1">Servicios Web (AWS)</p>
+                    </button>
+                    <button onclick="selectEra(3)" id="era-btn-3" class="era-btn p-4 rounded-xl border-2 border-slate-200 hover:border-sky-300 bg-white text-left transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono font-bold text-slate-500 text-sm">Presente y Futuro</span>
+                            <i class="fa-solid fa-robot text-slate-400"></i>
+                        </div>
+                        <p class="font-bold text-slate-900 text-sm mt-1">Nube + Edge + IA</p>
+                    </button>
+                </div>
+
+                <div class="bg-[#0F3D5E] text-white rounded-xl p-5 flex flex-col md:flex-row items-center gap-5">
+                    <div id="era-icon-box" class="w-16 h-16 rounded-2xl bg-[#0284C7]/30 border border-sky-400/30 flex items-center justify-center shrink-0 text-3xl text-sky-300">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2">
+                            <span id="era-badge" class="text-xs font-mono bg-[#0284C7] px-2.5 py-0.5 rounded text-white font-bold">1960s</span>
+                            <h4 id="era-title" class="font-bold text-lg text-white">Mainframes Compartidos</h4>
+                        </div>
+                        <p id="era-desc" class="text-sky-100 text-sm leading-relaxed">
+                            Ordenadores centrales gigantescos y muy costosos a los que se conectaban múltiples usuarios mediante terminales para compartir tiempo de cálculo. Es la semilla conceptual de la nube.
+                        </p>
+                        <p id="era-industry" class="text-xs text-amber-300 font-semibold pt-1">
+                            <i class="fa-solid fa-industry mr-1"></i> Aplicación Industrial: Primeros sistemas centralizados de planificación de recursos (MRP) en grandes factorías.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 SIMULADORES INTERACTIVOS DE LOS PILARES DE LA NUBE -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- PILAR 1: PAGO POR USO -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-amber-100 text-[#D97706] text-xs font-bold">Pilar 1</span>
+                            <span class="text-xs font-mono text-slate-400">Usas = Pagas · Apagas = 0 €</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-[#0F3D5E]">Pago por Uso (El Grifo Digital)</h3>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Abre el grifo de recursos solo cuando el taller o la simulación lo necesiten. Si lo cierras, el gasto se detiene al instante.
+                        </p>
+
+                        <div class="mt-5 bg-[#F8F7F4] rounded-xl p-4 border border-slate-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-xl bg-sky-100 text-[#0284C7] flex items-center justify-center text-2xl relative">
+                                        <i class="fa-solid fa-faucet"></i>
+                                        <span id="coin-1" class="hidden coin-anim absolute -bottom-2 text-[#D97706] text-sm"><i class="fa-solid fa-coins"></i></span>
+                                        <span id="coin-2" class="hidden coin-anim-delay absolute -bottom-2 left-3 text-amber-500 text-xs"><i class="fa-solid fa-circle-dollar-to-slot"></i></span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-800">Válvula de Recursos Cloud</p>
+                                        <p id="faucet-status-text" class="text-xs font-semibold text-slate-500">OFF · Grifo cerrado (0,00 €/h)</p>
+                                    </div>
+                                </div>
+
+                                <button onclick="toggleFaucet()" id="faucet-toggle-btn" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all bg-slate-200 text-slate-700 hover:bg-slate-300 flex items-center gap-2 shadow-sm">
+                                    <span id="faucet-led" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                                    <span id="faucet-btn-label">ABRIR (ON)</span>
+                                </button>
+                            </div>
+
+                            <div class="space-y-2 pt-2 border-t border-slate-200">
+                                <div class="flex justify-between text-xs font-semibold">
+                                    <span class="text-slate-600">Horas de actividad diaria en planta:</span>
+                                    <span id="hours-val" class="font-mono text-[#0284C7] font-bold">8 horas/día</span>
+                                </div>
+                                <input type="range" id="hours-slider" min="1" max="24" value="8" oninput="updatePayAsYouGo()" class="w-full">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 mt-4">
+                                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                                    <p class="text-[11px] text-slate-500 uppercase font-semibold">Servidor Fijo Local</p>
+                                    <p class="text-base font-extrabold text-slate-800 font-mono mt-0.5">4.800 € <span class="text-xs font-normal text-slate-500">/año</span></p>
+                                    <p class="text-[11px] text-rose-600 mt-0.5">Consumo 24/7 aunque esté parado</p>
+                                </div>
+                                <div class="bg-sky-50 p-3 rounded-lg border border-sky-200">
+                                    <p class="text-[11px] text-[#0284C7] uppercase font-semibold">Cloud (Pago por Uso)</p>
+                                    <p id="cloud-annual-cost" class="text-base font-extrabold text-[#0F3D5E] font-mono mt-0.5">1.460 € <span class="text-xs font-normal text-[#0284C7]">/año</span></p>
+                                    <p id="cloud-savings-badge" class="text-[11px] text-emerald-700 font-bold mt-0.5">Ahorro estimado: 70%</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PILAR 2: ESCALABILIDAD -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-sky-100 text-[#0284C7] text-xs font-bold">Pilar 2</span>
+                            <span class="text-xs font-mono text-slate-400">Respuesta Instantánea</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-[#0F3D5E]">Escalabilidad (MIN ↔ MAX)</h3>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Ajusta la potencia de cálculo hacia arriba o hacia abajo al instante según las necesidades de producción, sin esperar semanas a instalar hardware.
+                        </p>
+
+                        <div class="mt-5 bg-[#F8F7F4] rounded-xl p-4 border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-slate-600 bg-slate-200 px-2 py-0.5 rounded">MIN</span>
+                                <span id="scale-status-label" class="text-xs font-bold text-[#0284C7]">Carga Normal (4 vCPU · 16 GB RAM)</span>
+                                <span class="text-xs font-bold text-white bg-[#D97706] px-2 py-0.5 rounded">MAX</span>
+                            </div>
+
+                            <input type="range" id="scale-slider" min="1" max="5" value="2" oninput="updateScalability()" class="w-full my-2">
+
+                            <div class="mt-3 bg-[#0F3D5E] rounded-xl p-4 text-white">
+                                <div class="flex justify-between items-center text-xs text-sky-200 mb-3">
+                                    <span><i class="fa-solid fa-chart-column text-[#D97706] mr-1"></i> Potencia vs. Tiempo</span>
+                                    <span id="scale-nodes-count" class="font-mono text-sky-300 font-bold">2 Instancias Activas</span>
+                                </div>
+                                <div class="h-28 flex items-end justify-between gap-2 px-2 border-b border-l border-sky-800 pb-1">
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div id="bar-1" class="w-full bg-[#0284C7] rounded-t transition-all duration-300" style="height: 30%"></div>
+                                        <span class="text-[10px] text-sky-300 font-mono">08h</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div id="bar-2" class="w-full bg-[#0284C7] rounded-t transition-all duration-300" style="height: 45%"></div>
+                                        <span class="text-[10px] text-sky-300 font-mono">10h</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div id="bar-3" class="w-full bg-[#D97706] rounded-t transition-all duration-300" style="height: 50%"></div>
+                                        <span class="text-[10px] text-amber-300 font-mono font-bold">AHORA</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div id="bar-4" class="w-full bg-[#0284C7]/70 rounded-t transition-all duration-300" style="height: 40%"></div>
+                                        <span class="text-[10px] text-sky-300 font-mono">+1h</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div id="bar-5" class="w-full bg-[#0284C7]/50 rounded-t transition-all duration-300" style="height: 25%"></div>
+                                        <span class="text-[10px] text-sky-300 font-mono">+2h</span>
+                                    </div>
+                                </div>
+                                <p id="scale-scenario-text" class="text-xs text-sky-100 mt-2.5">
+                                    <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i> Turno estándar de mecanizado CNC operando con normalidad.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PILAR 3: ALTA DISPONIBILIDAD -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Pilar 3</span>
+                            <span class="text-xs font-mono text-emerald-700 font-bold">Disponibilidad 99% - 99.99%</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-[#0F3D5E]">Alta Disponibilidad (Red Global)</h3>
+                        <p class="text-sm text-slate-600 mt-1">
+                            Datos y aplicaciones replicados en múltiples continentes. <strong>Haz clic sobre un nodo</strong> para simular una caída crítica y observar el relevo transparente.
+                        </p>
+
+                        <div class="mt-4 bg-[#0F3D5E] rounded-xl p-4 text-white relative overflow-hidden">
+                            <div class="flex justify-between items-center mb-2">
+                                <span id="ha-service-status" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                    <i class="fa-solid fa-circle-check mr-1"></i> SERVICIO ACTIVO (100%)
+                                </span>
+                                <button onclick="resetNodes()" class="text-xs text-amber-300 hover:text-amber-200 underline font-semibold">Restaurar red</button>
+                            </div>
+
+                            <svg viewBox="0 0 400 180" class="w-full h-44 bg-slate-900/70 rounded-lg border border-sky-800">
+                                <line x1="190" y1="60" x2="90" y2="75" stroke="#0284C7" stroke-width="2" class="data-stream" />
+                                <line x1="190" y1="60" x2="315" y2="85" stroke="#0284C7" stroke-width="2" class="data-stream" />
+                                <line x1="190" y1="60" x2="130" y2="140" stroke="#0284C7" stroke-width="2" class="data-stream" />
+                                <line x1="90" y1="75" x2="130" y2="140" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4" />
+                                <line x1="130" y1="140" x2="315" y2="85" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4" />
+
+                                <g onclick="toggleCloudNode('eu')" class="cursor-pointer">
+                                    <circle id="node-circle-eu" cx="190" cy="60" r="16" fill="#0284C7" stroke="#ffffff" stroke-width="2.5" />
+                                    <text x="190" y="64" text-anchor="middle" fill="white" font-size="10" font-weight="bold">EU</text>
+                                    <text x="190" y="36" text-anchor="middle" fill="#e0f2fe" font-size="9">Europa</text>
+                                </g>
+                                <g onclick="toggleCloudNode('us')" class="cursor-pointer">
+                                    <circle id="node-circle-us" cx="90" cy="75" r="15" fill="#0284C7" stroke="#ffffff" stroke-width="2" />
+                                    <text x="90" y="79" text-anchor="middle" fill="white" font-size="10" font-weight="bold">NA</text>
+                                    <text x="90" y="53" text-anchor="middle" fill="#e0f2fe" font-size="9">Norteamérica</text>
+                                </g>
+                                <g onclick="toggleCloudNode('sa')" class="cursor-pointer">
+                                    <circle id="node-circle-sa" cx="130" cy="140" r="14" fill="#0284C7" stroke="#ffffff" stroke-width="2" />
+                                    <text x="130" y="144" text-anchor="middle" fill="white" font-size="10" font-weight="bold">SA</text>
+                                    <text x="130" y="166" text-anchor="middle" fill="#e0f2fe" font-size="9">Sudamérica</text>
+                                </g>
+                                <g onclick="toggleCloudNode('asia')" class="cursor-pointer">
+                                    <circle id="node-circle-asia" cx="315" cy="85" r="15" fill="#0284C7" stroke="#ffffff" stroke-width="2" />
+                                    <text x="315" y="89" text-anchor="middle" fill="white" font-size="10" font-weight="bold">AS</text>
+                                    <text x="315" y="63" text-anchor="middle" fill="#e0f2fe" font-size="9">Asia</text>
+                                </g>
+                            </svg>
+
+                            <p id="ha-log-msg" class="text-xs text-sky-100 mt-2.5 font-mono">
+                                > Red global sincronizada. Haz clic en EU, NA, SA o AS para provocar un fallo.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PILAR 4: CENTRALIZACIÓN -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold">Pilar 4</span>
+                            <span class="text-xs font-mono text-slate-400">Centros de Datos Profesionales</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-[#0F3D5E]">Centralización Especializada</h3>
+                        <p class="text-sm text-slate-600 mt-1">
+                            La infraestructura pasa de un cuarto improvisado en la oficina a centros de datos especializados con seguridad física, refrigeración y suministro redundante.
+                        </p>
+
+                        <div class="mt-4">
+                            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl mb-3">
+                                <button onclick="setCentralizationView('local')" id="cent-btn-local" class="py-2 px-3 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition-all">
+                                    <i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1"></i> Cuarto Local Oficina
+                                </button>
+                                <button onclick="setCentralizationView('cloud')" id="cent-btn-cloud" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">
+                                    <i class="fa-solid fa-shield-halved text-[#0284C7] mr-1"></i> Data Center Cloud
+                                </button>
+                            </div>
+
+                            <div id="cent-card-content" class="bg-rose-50/70 border border-rose-200 rounded-xl p-4 transition-all">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl shrink-0">
+                                        <i class="fa-solid fa-plug-circle-exclamation"></i>
+                                    </div>
+                                    <div class="space-y-1.5 text-xs">
+                                        <h4 class="font-bold text-rose-950 text-sm">Sala Técnica Improvisada en Taller/Oficina</h4>
+                                        <ul class="space-y-1 text-rose-900">
+                                            <li><i class="fa-solid fa-xmark mr-1.5 text-rose-600"></i> Cableado desordenado y riesgo de fallo térmico.</li>
+                                            <li><i class="fa-solid fa-xmark mr-1.5 text-rose-600"></i> Vulnerable a cortes eléctricos o robos físicos.</li>
+                                            <li><i class="fa-solid fa-xmark mr-1.5 text-rose-600"></i> Mantenimiento y actualizaciones a cargo de la propia empresa.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Equilibrio: Gran Ventaja vs Gran Pega (Diapositiva 5) -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs">
+                        <div class="bg-emerald-50 p-2.5 rounded-lg border border-emerald-200">
+                            <p class="font-bold text-emerald-900"><i class="fa-solid fa-piggy-bank mr-1"></i> La Ventaja Principal</p>
+                            <p class="text-emerald-800 mt-0.5">Ahorras una inversión enorme en compra de equipos.</p>
+                        </div>
+                        <div class="bg-amber-50 p-2.5 rounded-lg border border-amber-200">
+                            <p class="font-bold text-amber-900"><i class="fa-solid fa-lock mr-1"></i> La Gran Pega</p>
+                            <p class="text-amber-800 mt-0.5">Confiar datos a un tercero exige retos de seguridad y red.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PESTAÑA 2: MODELOS DE NUBE (SAAS / PAAS / IAAS Y IMPLEMENTACIÓN)   -->
+        <!-- ================================================================= -->
+        <section id="module-2" class="hidden space-y-8">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#D97706]">Bloque 02 · Guía Visual de los Modelos de Nube</span>
+                <h2 class="text-2xl font-extrabold text-[#0F3D5E] mt-1">Modelos de Servicio y Modelos de Implementación</h2>
+                <p class="text-slate-600 text-sm mt-1">
+                    Los modelos se dividen en <strong>cómo se utiliza la nube</strong> (responsabilidad compartida entre Cliente y Proveedor) y <strong>dónde reside la infraestructura</strong>.
+                </p>
+            </div>
+
+            <!-- 2.1 RESPONSABILIDAD COMPARTIDA (ON-PREMISE, IAAS, PAAS, SAAS) -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#0F3D5E]">1. Modelos de Servicio: ¿Qué gestionas tú?</h3>
+                        <p class="text-xs text-slate-500">Pulsa cada modelo para comprobar qué capas administra el Cliente y cuáles el Proveedor.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+                        <span class="flex items-center gap-1.5 bg-sky-100 text-sky-900 px-3 py-1.5 rounded-lg border border-sky-300">
+                            <span class="w-3 h-3 rounded-sm bg-[#0284C7]"></span> Cliente (Azul)
+                        </span>
+                        <span class="flex items-center gap-1.5 bg-amber-100 text-amber-900 px-3 py-1.5 rounded-lg border border-amber-300">
+                            <span class="w-3 h-3 rounded-sm bg-[#D97706]"></span> Proveedor (Naranja)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Botones de Modelos -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                    <button onclick="selectServiceModel('onprem')" id="srv-btn-onprem" class="srv-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white text-center transition-all hover:border-sky-400">
+                        <p class="font-extrabold text-slate-800 text-sm">On-Premise</p>
+                        <p class="text-[11px] text-slate-500">Servidor Local Propio</p>
+                    </button>
+                    <button onclick="selectServiceModel('iaas')" id="srv-btn-iaas" class="srv-btn p-3.5 rounded-xl border-2 border-[#0284C7] bg-sky-50 text-center transition-all">
+                        <p class="font-extrabold text-[#0F3D5E] text-sm">IaaS</p>
+                        <p class="text-[11px] text-[#0284C7] font-semibold">Infraestructura como Servicio</p>
+                    </button>
+                    <button onclick="selectServiceModel('paas')" id="srv-btn-paas" class="srv-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white text-center transition-all hover:border-sky-400">
+                        <p class="font-extrabold text-slate-800 text-sm">PaaS</p>
+                        <p class="text-[11px] text-slate-500">Plataforma como Servicio</p>
+                    </button>
+                    <button onclick="selectServiceModel('saas')" id="srv-btn-saas" class="srv-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white text-center transition-all hover:border-sky-400">
+                        <p class="font-extrabold text-slate-800 text-sm">SaaS</p>
+                        <p class="text-[11px] text-slate-500">Software como Servicio</p>
+                    </button>
+                </div>
+
+                <!-- Pila de Capas + Detalle -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-6 space-y-3">
+                        <div id="layer-apps" class="p-5 rounded-2xl bg-[#0284C7] text-white shadow-md transition-all duration-300 flex items-center justify-between border-2 border-sky-300">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-laptop-code text-2xl"></i>
+                                <div>
+                                    <p class="font-bold text-base">Aplicaciones y Datos</p>
+                                    <p class="text-xs opacity-90">Software industrial, CAD/CAM, bases de datos y usuarios</p>
+                                </div>
+                            </div>
+                            <span id="badge-apps" class="px-3 py-1 rounded-lg bg-white/20 font-mono text-xs font-bold uppercase">Cliente</span>
+                        </div>
+
+                        <div id="layer-os" class="p-5 rounded-2xl bg-[#0284C7] text-white shadow-md transition-all duration-300 flex items-center justify-between border-2 border-sky-300">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-brands fa-linux text-2xl"></i>
+                                <div>
+                                    <p class="font-bold text-base">Sistema Operativo y Middleware</p>
+                                    <p class="text-xs opacity-90">SO servidor, parches, entornos de ejecución</p>
+                                </div>
+                            </div>
+                            <span id="badge-os" class="px-3 py-1 rounded-lg bg-white/20 font-mono text-xs font-bold uppercase">Cliente</span>
+                        </div>
+
+                        <div id="layer-infra" class="p-5 rounded-2xl bg-[#D97706] text-white shadow-md transition-all duration-300 flex items-center justify-between border-2 border-amber-300">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-server text-2xl"></i>
+                                <div>
+                                    <p class="font-bold text-base">Infraestructura Física y Virtualización</p>
+                                    <p class="text-xs opacity-90">Servidores físicos, almacenamiento, redes e hipervisor</p>
+                                </div>
+                            </div>
+                            <span id="badge-infra" class="px-3 py-1 rounded-lg bg-white/20 font-mono text-xs font-bold uppercase">Proveedor</span>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 bg-[#F8F7F4] rounded-2xl p-6 border border-slate-200 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div id="srv-detail-icon" class="w-12 h-12 rounded-xl bg-[#0284C7] text-white flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-network-wired"></i>
+                            </div>
+                            <div>
+                                <h4 id="srv-detail-title" class="text-lg font-extrabold text-[#0F3D5E]">IaaS · Infraestructura como Servicio</h4>
+                                <p id="srv-detail-subtitle" class="text-xs font-semibold text-[#0284C7]">Máximo control y flexibilidad sobre recursos virtualizados</p>
+                            </div>
+                        </div>
+                        <p id="srv-detail-desc" class="text-sm text-slate-700 leading-relaxed">
+                            Recursos de infraestructura virtualizados (servidores, redes, almacenamiento). El cliente controla el sistema operativo y sus aplicaciones, pero se olvida del hardware físico.
+                        </p>
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                            <p class="text-xs font-bold text-slate-500 uppercase mb-1">Ejemplos en Mecatrónica e Industria:</p>
+                            <p id="srv-detail-examples" class="text-sm font-semibold text-slate-800">
+                                Amazon EC2, Azure Virtual Machines, Google Compute Engine (para alojar un servidor SCADA propio).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2.2 MODELOS DE IMPLEMENTACIÓN: NUBE PÚBLICA, PRIVADA E HÍBRIDA -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#0F3D5E]">2. Modelos de Implementación: ¿Dónde vive la nube?</h3>
+                        <p class="text-xs text-slate-500">Haz clic en un modelo de implementación para ver su recomendación industrial.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <button onclick="selectDeployModel('publica')" id="dep-card-publica" class="text-left rounded-2xl border-2 border-[#0284C7] bg-sky-50/50 p-5 flex flex-col justify-between transition-all shadow-sm">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-[#0284C7] text-white flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-city"></i>
+                            </div>
+                            <h4 class="font-extrabold text-[#0F3D5E] text-lg">Nube Pública</h4>
+                            <p class="text-xs font-semibold text-[#0284C7] mb-2">Ofrecida por terceros al público general</p>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Infraestructura propiedad de grandes proveedores (AWS, Azure, Google Cloud) compartida de forma segura entre múltiples clientes vía Internet.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-sky-200 text-xs text-slate-700">
+                            <strong>Ideal para:</strong> Correo, copias de seguridad, formación y analítica no confidencial.
+                        </div>
+                    </button>
+
+                    <button onclick="selectDeployModel('privada')" id="dep-card-privada" class="text-left rounded-2xl border-2 border-slate-200 hover:border-slate-400 bg-white p-5 flex flex-col justify-between transition-all">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-[#0F3D5E] text-white flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-chess-rook"></i>
+                            </div>
+                            <h4 class="font-extrabold text-[#0F3D5E] text-lg">Nube Privada</h4>
+                            <p class="text-xs font-semibold text-slate-600 mb-2">Infraestructura dedicada exclusivamente</p>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Recursos reservados en exclusiva para una sola organización. Máximo control, privacidad y cumplimiento estricto de normativas.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-200 text-xs text-slate-700">
+                            <strong>Ideal para:</strong> Patentes industriales, recetas de fabricación y control crítico interno.
+                        </div>
+                    </button>
+
+                    <button onclick="selectDeployModel('hibrida')" id="dep-card-hibrida" class="text-left rounded-2xl border-2 border-slate-200 hover:border-amber-400 bg-white p-5 flex flex-col justify-between transition-all">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#D97706] text-white flex items-center justify-center text-xl mb-3">
+                                <i class="fa-solid fa-bridge"></i>
+                            </div>
+                            <h4 class="font-extrabold text-[#0F3D5E] text-lg">Nube Híbrida</h4>
+                            <p class="text-xs font-semibold text-[#D97706] mb-2">Combina nubes públicas y privadas</p>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Conecta ambas infraestructuras para lograr mayor flexibilidad: datos sensibles en privado y picos de cómputo o Big Data en público.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-200 text-xs text-slate-700">
+                            <strong>Ideal para:</strong> Fábricas 4.0 que combinan control local seguro con IA en la nube.
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Banner de Recomendación Industrial Dinámica -->
+                <div id="deploy-recommendation-box" class="bg-[#0F3D5E] text-white rounded-xl p-4 flex items-center gap-3 text-xs sm:text-sm">
+                    <i class="fa-solid fa-industry text-xl text-amber-400 shrink-0"></i>
+                    <p id="deploy-recommendation-text">
+                        <strong>Recomendación Industrial (Nube Pública):</strong> Perfecta para arrancar proyectos sin inversión inicial en servidores, aprovechar colaboración en tiempo real y reducir costes fijos.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PESTAÑA 3: LABORATORIO DISTRIBUIDO (CLOUD / FOG / EDGE / MIST)    -->
+        <!-- ================================================================= -->
+        <section id="module-3" class="hidden space-y-8">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#0284C7]">Bloque 03 · Arquitectura Distribuida</span>
+                    <h2 class="text-2xl font-extrabold text-[#0F3D5E] mt-1">Laboratorio: Mist, Edge, Fog y Cloud Computing</h2>
+                    <p class="text-slate-600 text-sm mt-1 max-w-3xl">
+                        Con la explosión del <strong>IoT industrial</strong>, procesar todo en la nube genera latencia y consume ancho de banda. Lanza eventos desde nuestra celda robotizada y prueba a <strong>cortar Internet</strong>.
+                    </p>
+                </div>
+
+                <!-- Interruptor de Corte de Internet -->
+                <div class="bg-[#0F3D5E] text-white p-4 rounded-xl flex items-center gap-4 shrink-0 border border-sky-700">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Conexión WAN / Internet</p>
+                        <p id="wan-status-label" class="text-sm font-bold text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span> CONECTADO
+                        </p>
+                    </div>
+                    <button onclick="toggleInternet()" id="wan-toggle-btn" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow">
+                        <i class="fa-solid fa-wifi-slash mr-1"></i> Simular Corte de Internet
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Panel de Eventos Industriales -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 text-[#D97706] flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-[#0F3D5E]">Celda Robotizada de Soldadura</h3>
+                            <p class="text-xs text-slate-500">Pulsa un evento para observar qué capa lo procesa:</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <button onclick="simulatePacket('mist')" class="w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-[#D97706] hover:bg-amber-50/40 transition-all">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-900">1. Parada de Emergencia Brazo Robótico</span>
+                                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">&lt; 2 ms</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Decisión directa en el microcontrolador del sensor (<strong>Mist Computing</strong>).</p>
+                        </button>
+
+                        <button onclick="simulatePacket('edge')" class="w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-orange-500 hover:bg-orange-50/40 transition-all">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-900">2. Telemetría de Temperatura y Visión Artificial</span>
+                                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-900">&lt; 10 ms</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Pre-procesamiento local junto a la máquina (<strong>Edge Computing</strong>).</p>
+                        </button>
+
+                        <button onclick="simulatePacket('fog')" class="w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-purple-500 hover:bg-purple-50/40 transition-all">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-900">3. Coordinación de 8 Líneas de Fábrica</span>
+                                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-900">~25 ms</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Pasarela/servidor en la red local de planta (<strong>Fog Computing</strong>).</p>
+                        </button>
+
+                        <button onclick="simulatePacket('cloud')" class="w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-[#0284C7] hover:bg-sky-50/40 transition-all">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-sm text-slate-900">4. Mantenimiento Predictivo IA e Histórico Mensual</span>
+                                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-900">&gt; 120 ms</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Almacenamiento masivo y Big Data remoto (<strong>Cloud Computing</strong>).</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Jerarquía Visual Niveles 1 a 7 -->
+                <div class="lg:col-span-7 bg-[#0F3D5E] text-white rounded-2xl p-6 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-base text-sky-300">Jerarquía de Procesamiento (Niveles 1 a 7)</h3>
+                            <span id="sim-latency-badge" class="font-mono text-xs bg-slate-900/80 border border-sky-700 px-3 py-1 rounded-full text-amber-300">
+                                En espera de evento...
+                            </span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <!-- CLOUD -->
+                            <div id="tier-cloud" class="p-4 rounded-xl bg-slate-900/60 border-2 border-sky-800 transition-all flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-[#0284C7]/30 text-sky-300 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-cloud"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold text-sm">CLOUD COMPUTING (Nivel 4–7)</span>
+                                            <span id="cloud-wan-tag" class="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded">ONLINE</span>
+                                        </div>
+                                        <p class="text-xs text-sky-200/80">Algoritmos complejos, Big Data, histórico a largo plazo y entrenamiento IA.</p>
+                                    </div>
+                                </div>
+                                <span class="font-mono text-xs text-sky-300 font-bold">&gt; 120 ms</span>
+                            </div>
+
+                            <!-- FOG -->
+                            <div id="tier-fog" class="p-4 rounded-xl bg-slate-900/60 border-2 border-sky-800 transition-all flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-network-wired"></i>
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-sm">FOG COMPUTING (Nivel 3 · Red Local)</span>
+                                        <p class="text-xs text-sky-200/80">Plataforma intermedia que agrega datos de múltiples nodos Edge cercanos.</p>
+                                    </div>
+                                </div>
+                                <span class="font-mono text-xs text-purple-300 font-bold">~25 ms</span>
+                            </div>
+
+                            <!-- EDGE -->
+                            <div id="tier-edge" class="p-4 rounded-xl bg-slate-900/60 border-2 border-sky-800 transition-all flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-orange-500/20 text-orange-300 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-server"></i>
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-sm">EDGE COMPUTING (Nivel 2 · Borde)</span>
+                                        <p class="text-xs text-sky-200/80">Pre-procesado en planta, filtra errores y opera sin conexión externa.</p>
+                                    </div>
+                                </div>
+                                <span class="font-mono text-xs text-orange-300 font-bold">&lt; 10 ms</span>
+                            </div>
+
+                            <!-- MIST -->
+                            <div id="tier-mist" class="p-4 rounded-xl bg-slate-900/60 border-2 border-sky-800 transition-all flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-[#D97706]/30 text-amber-300 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-microchip"></i>
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-sm">MIST COMPUTING (Nivel 1 · Sensor)</span>
+                                        <p class="text-xs text-sky-200/80">Procesamiento directo en el microcontrolador del sensor. Latencia casi nula.</p>
+                                    </div>
+                                </div>
+                                <span class="font-mono text-xs text-amber-300 font-bold">&lt; 2 ms</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="telemetry-console" class="mt-5 bg-slate-950/80 rounded-xl p-4 border border-sky-800 font-mono text-xs space-y-1">
+                        <p class="text-sky-400">// Consola de Telemetría Industrial lista.</p>
+                        <p class="text-slate-200">> Selecciona una acción a la izquierda o corta Internet para probar la autonomía local.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PESTAÑA 4: CASOS PRÁCTICOS Y TEST FINAL                           -->
+        <!-- ================================================================= -->
+        <section id="module-4" class="hidden space-y-8">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#D97706]">Bloque 04 · Entrenamiento y Evaluación</span>
+                    <h2 class="text-2xl font-extrabold text-[#0F3D5E] mt-1">Casos Prácticos Industria 4.0 y Test Final</h2>
+                    <p class="text-slate-600 text-sm mt-1">Resuelve los 5 escenarios reales de empresa y completa el cuestionario oficial de 10 preguntas.</p>
+                </div>
+                <div class="flex gap-2 bg-slate-100 p-1.5 rounded-xl shrink-0">
+                    <button onclick="switchEvalSubtab('cases')" id="subtab-cases" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#0284C7] text-white shadow transition-all">
+                        <i class="fa-solid fa-briefcase mr-1"></i> 5 Casos Prácticos
+                    </button>
+                    <button onclick="switchEvalSubtab('quiz')" id="subtab-quiz" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-700 hover:text-slate-900 transition-all">
+                        <i class="fa-solid fa-clipboard-check mr-1"></i> Test Final (10 Preguntas)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4.1 5 CASOS PRÁCTICOS -->
+            <div id="eval-cases-panel" class="space-y-5">
+                <div class="bg-[#0F3D5E] text-white rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-compass text-3xl text-[#D97706]"></i>
+                        <div>
+                            <h3 class="font-bold text-base">¿Cómo Elegir el Modelo Computacional Correcto?</h3>
+                            <p class="text-xs text-sky-200">Define tu objetivo, mide latencia/precisión, considera tus restricciones y busca <strong>la complejidad justa</strong>.</p>
+                        </div>
+                    </div>
+                    <span id="cases-score-badge" class="font-mono text-xs bg-white/10 px-3 py-1.5 rounded-lg border border-white/20">
+                        Casos resueltos: 0 / 5
+                    </span>
+                </div>
+
+                <div id="cases-container" class="space-y-4">
+                    <!-- Renderizado dinámico por JS -->
+                </div>
+            </div>
+
+            <!-- 4.2 IDENTIFICACIÓN Y TEST FINAL DE 10 PREGUNTAS -->
+            <div id="eval-quiz-panel" class="hidden">
+                <!-- Identificación Obligatoria -->
+                <div id="quiz-student-setup" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 max-w-2xl mx-auto space-y-6">
+                    <div class="flex items-center gap-4 border-b border-slate-100 pb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-sky-100 text-[#0284C7] flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-id-card"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#0284C7]">I.E.S. La Campiña · Registro Oficial</span>
+                            <h3 class="text-xl font-extrabold text-[#0F3D5E]">Identificación del Alumnado</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Completa tus datos antes de iniciar el cuestionario para generar tu Acta de Evaluación.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label for="student-fullname" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                                Nombre y Apellidos <span class="text-rose-600">*</span>
+                            </label>
+                            <input type="text" id="student-fullname" placeholder="Ej. Carlos Mendoza Ruiz" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#0284C7] focus:outline-none text-sm font-medium text-slate-900">
+                            <p id="student-name-error" class="hidden text-xs text-rose-600 font-semibold mt-1.5">
+                                <i class="fa-solid fa-circle-exclamation mr-1"></i> Debes introducir tu nombre y apellidos para comenzar.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="student-group" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                                    Curso / Grupo
+                                </label>
+                                <input type="text" id="student-group" value="1º Mecatrónica Industrial" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#0284C7] focus:outline-none text-sm font-medium text-slate-800 bg-slate-50">
+                            </div>
+                            <div>
+                                <label for="student-email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                                    Correo / Identificador <span class="text-slate-400 font-normal">(Opcional)</span>
+                                </label>
+                                <input type="text" id="student-email" placeholder="alumno@ieslacampina.es" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-[#0284C7] focus:outline-none text-sm font-medium text-slate-800">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="startIdentifiedQuiz()" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#0F3D5E] to-[#0284C7] hover:opacity-95 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                        <span>Comenzar Test Final (10 Preguntas)</span>
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                </div>
+
+                <!-- Tarjeta de Pregunta Activa -->
+                <div id="quiz-card" class="hidden bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 max-w-3xl mx-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-q-counter" class="text-xs font-mono font-bold uppercase tracking-wider text-[#0284C7] bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+                                Pregunta 1 de 10
+                            </span>
+                            <span id="quiz-active-student-badge" class="text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1 rounded-full">
+                                <i class="fa-solid fa-user text-[#0284C7] mr-1"></i> Alumno/a
+                            </span>
+                        </div>
+                        <span id="quiz-live-score" class="text-xs font-mono font-bold text-slate-500">Aciertos: 0</span>
+                    </div>
+
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+                        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-[#0284C7] to-[#D97706] transition-all duration-300" style="width: 10%"></div>
+                    </div>
+
+                    <h3 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-[#0F3D5E] mb-6 leading-snug">
+                        Cargando pregunta...
+                    </h3>
+
+                    <div id="quiz-options-container" class="space-y-3"></div>
+
+                    <div id="quiz-feedback" class="hidden mt-5 p-4 rounded-xl text-sm border"></div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-3 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white font-bold text-sm shadow transition-all flex items-center gap-2">
+                            <span>Siguiente Pregunta</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pantalla de Resultados -->
+                <div id="quiz-result-card" class="hidden bg-white rounded-2xl p-6 sm:p-8 shadow-md border-2 border-[#0284C7] max-w-3xl mx-auto space-y-6">
+                    <div class="text-center space-y-2">
+                        <div class="w-20 h-20 rounded-full bg-gradient-to-br from-[#D97706] to-amber-500 text-white flex items-center justify-center text-4xl mx-auto shadow-lg">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <span class="inline-block text-xs font-mono uppercase tracking-widest text-[#0284C7] font-bold pt-2">1665 DASP · UD.03 · I.E.S. La Campiña</span>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-[#0F3D5E]">¡Test Final Completado!</h3>
+                        <p id="result-student-summary" class="text-sm font-semibold text-slate-600">Alumno/a</p>
+                        <p id="result-badge-title" class="text-sm font-bold text-[#D97706]">Insignia obtenida</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F8F7F4] p-4 rounded-2xl border border-slate-200 text-center">
+                        <div>
+                            <p class="text-[11px] uppercase font-bold text-slate-500">Nota Final</p>
+                            <p id="result-grade" class="text-2xl font-extrabold text-[#0284C7] font-mono">0/10</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] uppercase font-bold text-slate-500">Aciertos / Fallos</p>
+                            <p id="result-hits-misses" class="text-xl font-extrabold text-slate-800 font-mono">0 / 10</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] uppercase font-bold text-slate-500">XP Totales</p>
+                            <p id="result-xp" class="text-2xl font-extrabold text-[#D97706] font-mono">0 XP</p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] uppercase font-bold text-slate-500">Cód. Control</p>
+                            <p id="result-verify-code" class="text-xs sm:text-sm font-extrabold text-emerald-700 font-mono mt-1.5">DASP3-00</p>
+                        </div>
+                    </div>
+
+                    <!-- Llamada a la Acción Destacada hacia Pestaña 5 o Envío Directo -->
+                    <div class="bg-gradient-to-r from-[#0F3D5E] to-[#0284C7] text-white rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+                        <div>
+                            <p class="text-xs font-mono uppercase tracking-wider text-amber-300 font-bold">Paso Final Obligatorio</p>
+                            <h4 class="text-base sm:text-lg font-extrabold">Tu Acta Oficial está lista para enviarse</h4>
+                            <p class="text-xs text-sky-100 mt-0.5">Envía tu evaluación automáticamente a la carpeta de Google Drive del docente.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2 shrink-0 w-full sm:w-auto">
+                            <button onclick="switchModule(5)" class="px-5 py-3 rounded-xl bg-[#D97706] hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                                <i class="fa-brands fa-google-drive"></i>
+                                <span>Ir a Envío a Drive (Pestaña 5)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Revisión Detallada -->
+                    <div id="quiz-review-list" class="text-left space-y-2.5 pt-4 border-t border-slate-200"></div>
+
+                    <div class="pt-2 flex justify-center">
+                        <button onclick="restartQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition-all">
+                            <i class="fa-solid fa-rotate-right mr-1.5"></i> Repetir Cuestionario
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PESTAÑA 5: ENVÍO AUTOMÁTICO A GOOGLE DRIVE                        -->
+        <!-- ================================================================= -->
+        <section id="module-5" class="hidden space-y-6">
+            <!-- Cabecera -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#D97706]">Bloque 05 · Entrega Oficial al Profesor</span>
+                        <span id="send-mode-pill" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0F3D5E] font-bold">
+                            Modo: Entrega Híbrida Drive
+                        </span>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-[#0F3D5E] mt-1">Envío Automático a Google Drive</h2>
+                    <p class="text-slate-600 text-sm mt-1">
+                        Carpeta destino: <span class="font-mono text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-800">1Uem37K6lL_PZaFLx-wGQqOHrq2EEpHE4</span>
+                    </p>
+                </div>
+                <a href="https://drive.google.com/drive/u/0/folders/1Uem37K6lL_PZaFLx-wGQqOHrq2EEpHE4" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-[#0F3D5E] hover:bg-sky-900 text-white text-xs font-bold flex items-center gap-2 shrink-0 shadow-sm transition-all">
+                    <i class="fa-brands fa-google-drive text-amber-400 text-base"></i>
+                    <span>Abrir Carpeta Google Drive</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-sky-300"></i>
+                </a>
+            </div>
+
+            <!-- Aviso si aún no ha hecho el Test -->
+            <div id="send-missing-panel" class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-6 sm:p-8 text-center max-w-2xl mx-auto space-y-4 shadow-sm">
+                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-[#D97706] flex items-center justify-center text-3xl mx-auto">
+                    <i class="fa-solid fa-clipboard-question"></i>
+                </div>
+                <h3 class="text-xl font-extrabold text-amber-950">Completa primero el Test Final (Pestaña 4)</h3>
+                <p class="text-sm text-amber-900 max-w-lg mx-auto leading-relaxed">
+                    Para generar tu <strong>Acta Oficial de Evaluación</strong> con tu nota y código de verificación, debes identificarte y responder las 10 preguntas del cuestionario.
+                </p>
+                <div class="pt-2">
+                    <button onclick="goToQuizFromSend()" class="px-6 py-3.5 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white font-bold text-sm shadow-md transition-all inline-flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Ir a Identificarme y Realizar Test</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel Listo para Envío -->
+            <div id="send-ready-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Columna Izquierda: Vista Previa del Acta Oficial -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border-2 border-slate-200 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
+                        <div>
+                            <span class="text-[11px] font-mono font-bold uppercase tracking-wider bg-[#0F3D5E] text-white px-2.5 py-0.5 rounded">I.E.S. La Campiña · 1665 DASP</span>
+                            <h3 class="text-lg font-extrabold text-[#0F3D5E] mt-1.5">Acta Oficial de Evaluación · UD.03</h3>
+                        </div>
+                        <div class="text-right font-mono text-xs bg-[#F8F7F4] px-3 py-1.5 rounded-lg border border-slate-200">
+                            <span class="text-slate-500 block text-[10px]">CÓDIGO VERIFICACIÓN</span>
+                            <strong id="preview-verify-code" class="text-[#0284C7] font-bold">DASP3-00-000000</strong>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F8F7F4] p-4 rounded-xl border border-slate-200 text-xs">
+                        <div>
+                            <span class="text-slate-500 block font-semibold">ALUMNO/A:</span>
+                            <strong id="preview-student-name" class="text-slate-900 text-sm">-</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block font-semibold">CURSO / GRUPO:</span>
+                            <strong id="preview-student-group" class="text-slate-900 text-sm">-</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block font-semibold">FECHA Y HORA:</span>
+                            <strong id="preview-date" class="text-slate-800">-</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block font-semibold">INSIGNIA CONSEGUIDA:</span>
+                            <strong id="preview-badge" class="text-[#D97706]">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+                            <p class="text-[10px] font-bold uppercase text-[#0284C7]">Nota Final</p>
+                            <p id="preview-grade" class="text-2xl font-extrabold font-mono text-[#0F3D5E] mt-0.5">0/10</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="text-[10px] font-bold uppercase text-slate-500">Aciertos / Fallos</p>
+                            <p id="preview-hits" class="text-lg font-extrabold font-mono text-slate-800 mt-1">0 / 10</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <p class="text-[10px] font-bold uppercase text-emerald-700">Casos Prácticos</p>
+                            <p id="preview-cases" class="text-lg font-extrabold font-mono text-emerald-700 mt-1">0 / 5</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                            <p class="text-[10px] font-bold uppercase text-[#D97706]">Puntos XP</p>
+                            <p id="preview-xp" class="text-lg font-extrabold font-mono text-[#D97706] mt-1">0 XP</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Desglose de las 10 Preguntas</h4>
+                        <div class="max-h-64 overflow-y-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-[#0F3D5E] text-white sticky top-0">
+                                    <tr>
+                                        <th class="p-2.5 w-8">#</th>
+                                        <th class="p-2.5">Pregunta y respuesta marcada</th>
+                                        <th class="p-2.5 w-20 text-center">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="preview-answers-tbody" class="divide-y divide-slate-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Botón Principal de Envío Automático -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="bg-[#0F3D5E] text-white rounded-2xl p-6 shadow-lg border border-sky-700 space-y-5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono uppercase tracking-wider text-amber-300 font-bold">Entrega Automática</span>
+                            <span id="send-status-pill" class="text-xs font-mono px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">
+                                Listo para enviar
+                            </span>
+                        </div>
+
+                        <button onclick="executeAutomaticSubmission()" id="main-auto-send-btn" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#D97706] to-amber-500 hover:from-amber-600 hover:to-amber-500 text-white font-extrabold text-base shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-3 border border-amber-300/40">
+                            <i class="fa-brands fa-google-drive text-xl"></i>
+                            <span id="main-auto-send-label">Enviar Evaluación Automáticamente a Google Drive</span>
+                        </button>
+
+                        <!-- Barra de Progreso de Envío -->
+                        <div id="send-progress-wrapper" class="hidden space-y-2 bg-slate-900/60 p-4 rounded-xl border border-sky-800">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span id="send-step-text" class="text-sky-200">Iniciando transmisión...</span>
+                                <span id="send-step-pct" class="text-amber-300 font-bold">0%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="send-progress-bar" class="h-full bg-gradient-to-r from-[#0284C7] via-[#D97706] to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Confirmación con Sello de Registro -->
+                        <div id="send-confirmation-box" class="hidden rounded-xl p-4 border space-y-2 text-xs"></div>
+
+                        <!-- Respaldo Manual -->
+                        <div class="pt-3 border-t border-sky-800/80 space-y-2">
+                            <p class="text-[11px] text-sky-300 font-semibold uppercase tracking-wider">Descarga de copia de seguridad:</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="downloadEvaluationReport('html')" class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xs transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-file-code text-amber-400"></i>
+                                    <span>Acta .HTML</span>
+                                </button>
+                                <button onclick="downloadEvaluationReport('txt')" class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-white font-semibold text-xs transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-file-lines text-sky-400"></i>
+                                    <span>Acta .TXT</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL COLAPSABLE PARA EL DOCENTE: CONFIGURAR ENVÍO SILENCIOSO 100% AUTOMÁTICO -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <button onclick="toggleTeacherConfig()" class="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition-all">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-sliders text-[#0F3D5E]"></i>
+                        <span class="text-xs sm:text-sm font-bold text-[#0F3D5E]">Configurar Envío Silencioso 100% Automático a Drive (Panel Docente)</span>
+                    </div>
+                    <i id="teacher-config-chevron" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform"></i>
+                </button>
+
+                <div id="teacher-config-body" class="hidden px-6 pb-6 pt-3 border-t border-slate-100 space-y-5 text-xs text-slate-700">
+                    <!-- Guía en 3 pasos -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="p-3.5 rounded-xl bg-[#F8F7F4] border border-slate-200">
+                            <span class="font-mono font-bold text-[#0284C7]">Paso 1</span>
+                            <p class="font-bold text-slate-900 mt-0.5">Crea el Apps Script</p>
+                            <p class="text-slate-600 mt-1">Abre <strong>script.google.com</strong>, crea un proyecto nuevo y pega el código <code class="font-mono bg-white px-1 rounded">Code.gs</code> de abajo.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-[#F8F7F4] border border-slate-200">
+                            <span class="font-mono font-bold text-[#0284C7]">Paso 2</span>
+                            <p class="font-bold text-slate-900 mt-0.5">Despliega como Web App</p>
+                            <p class="text-slate-600 mt-1">Pulsa <em>Implementar → Nueva implementación → Aplicación web</em> (Ejecutar como: <strong>Yo</strong>; Acceso: <strong>Cualquier usuario</strong>).</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-[#F8F7F4] border border-slate-200">
+                            <span class="font-mono font-bold text-[#0284C7]">Paso 3</span>
+                            <p class="font-bold text-slate-900 mt-0.5">Comparte el Enlace Preconfigurado</p>
+                            <p class="text-slate-600 mt-1">Pega aquí la URL <code class="font-mono bg-white px-1 rounded">/exec</code> y genera el enlace con <code class="font-mono bg-white px-1 rounded">?script=...</code> para tus alumnos.</p>
+                        </div>
+                    </div>
+
+                    <!-- URL Web App + Generador de Enlace Preconfigurado -->
+                    <div class="space-y-3 bg-sky-50/70 p-4 rounded-xl border border-sky-200">
+                        <label class="block font-bold text-[#0F3D5E]">URL de tu Google Apps Script Web App:</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="url" id="webhook-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs text-slate-900 bg-white focus:border-[#0284C7] focus:outline-none">
+                            <button onclick="saveWebhookConfig()" class="px-4 py-2.5 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white font-bold text-xs shrink-0 transition-all">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar URL
+                            </button>
+                            <button onclick="generateStudentShareLink()" class="px-4 py-2.5 rounded-xl bg-[#D97706] hover:bg-amber-600 text-white font-bold text-xs shrink-0 transition-all">
+                                <i class="fa-solid fa-link mr-1"></i> Generar Enlace Preconfigurado para Alumnos
+                            </button>
+                        </div>
+                        <p id="webhook-save-msg" class="hidden text-emerald-700 font-bold"></p>
+
+                        <!-- Caja del Enlace Generado -->
+                        <div id="student-share-link-box" class="hidden pt-2 space-y-1.5">
+                            <p class="font-bold text-[#0F3D5E]">Enlace listo para compartir en Moodle / Classroom (lleva la configuración integrada):</p>
+                            <div class="flex gap-2">
+                                <input type="text" id="student-share-link-input" readonly class="flex-1 px-3 py-2 rounded-lg border border-sky-300 bg-white font-mono text-[11px] text-slate-800">
+                                <button onclick="copyStudentShareLink()" id="copy-share-link-btn" class="px-3.5 py-2 rounded-lg bg-[#0F3D5E] text-white font-bold text-xs shrink-0">
+                                    Copiar Enlace
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Código Code.gs completo -->
+                    <div class="bg-slate-900 text-slate-200 rounded-xl p-4 font-mono text-[11px] relative">
+                        <button onclick="copyAppsScriptCode()" id="copy-gas-btn" class="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-[#0284C7] hover:bg-sky-500 text-white text-[11px] font-sans font-bold">
+                            <i class="fa-regular fa-copy mr-1"></i> Copiar Code.gs
+                        </button>
+                        <pre id="gas-code-block" class="overflow-x-auto leading-relaxed">function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var folder = DriveApp.getFolderById("1Uem37K6lL_PZaFLx-wGQqOHrq2EEpHE4");
+
+  // 1. Crear el archivo HTML oficial del alumno en la carpeta de Drive
+  var htmlBytes = Utilities.base64Decode(data.htmlBase64);
+  var blob = Utilities.newBlob(htmlBytes, "text/html", data.filename);
+  folder.createFile(blob);
+
+  // 2. Opcional: Registrar resumen en una hoja de cálculo dentro de la misma carpeta
+  var sheetName = "Registro_Notas_UD03_DASP";
+  var files = folder.getFilesByName(sheetName);
+  var ss = files.hasNext() ? SpreadsheetApp.open(files.next()) : SpreadsheetApp.create(sheetName);
+  if (!files.hasNext()) {
+    DriveApp.getFileById(ss.getId()).moveTo(folder);
+    ss.getActiveSheet().appendRow(["Fecha", "Alumno", "Grupo", "Nota", "Aciertos", "Casos", "XP", "Insignia", "Codigo"]);
+  }
+  ss.getActiveSheet().appendRow([
+    data.date, data.studentName, data.group, data.score + "/10",
+    data.score, data.casesSolved + "/5", data.totalXP, data.badge, data.verifyCode
+  ]);
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok", file: data.filename }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL DE CONFIRMACIÓN DE ENVÍO A DRIVE -->
+    <div id="drive-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-[#0284C7] space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <span class="text-[11px] font-mono font-bold uppercase text-[#0284C7]">Proceso de Entrega Iniciado</span>
+                    <h3 id="modal-title" class="text-lg font-extrabold text-[#0F3D5E]">Acta Lista para Google Drive</h3>
+                </div>
+            </div>
+            <p id="modal-body" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+            <div class="bg-[#F8F7F4] p-3 rounded-xl border border-slate-200 font-mono text-xs text-slate-800 flex items-center justify-between">
+                <span>Sello de registro:</span>
+                <strong id="modal-seal" class="text-[#0284C7]">-</strong>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 pt-2">
+                <a href="https://drive.google.com/drive/u/0/folders/1Uem37K6lL_PZaFLx-wGQqOHrq2EEpHE4" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-4 rounded-xl bg-[#0284C7] hover:bg-sky-700 text-white font-bold text-xs text-center flex items-center justify-center gap-1.5">
+                    <i class="fa-brands fa-google-drive"></i>
+                    <span>Ir a Carpeta Drive</span>
+                </a>
+                <button onclick="closeDriveModal()" class="py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-[#0F3D5E] text-sky-200 text-xs py-5 border-t border-sky-900 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p><strong class="text-white">1665 Digitalización Aplicada a los Sectores Productivos</strong> · UD.03 Computación en la Nube</p>
+            <p>1º CFGS Mecatrónica Industrial · I.E.S. La Campiña</p>
+        </div>
+    </footer>
+
+    <script>
+        // =====================================================================
+        // CONFIGURACIÓN DE GOOGLE DRIVE Y PARÁMETRO ?script=...
+        // =====================================================================
+        const GOOGLE_DRIVE_FOLDER_ID = "1Uem37K6lL_PZaFLx-wGQqOHrq2EEpHE4";
+        const GOOGLE_DRIVE_FOLDER_URL = `https://drive.google.com/drive/u/0/folders/${GOOGLE_DRIVE_FOLDER_ID}`;
+
+        function initScriptParameterFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const scriptParam = params.get('script');
+                if (scriptParam && scriptParam.startsWith('https://')) {
+                    localStorage.setItem('ud03_apps_script_webhook', scriptParam.trim());
+                }
+            } catch (e) {
+                console.warn("No se pudo leer parámetro URL:", e);
+            }
+        }
+
+        function getActiveWebhookUrl() {
+            const saved = localStorage.getItem('ud03_apps_script_webhook');
+            return (saved && saved.trim() !== '') ? saved.trim() : '';
+        }
+
+        // =====================================================================
+        // ESTADO GLOBAL Y GAMIFICACIÓN
+        // =====================================================================
+        let totalXP = 0;
+        const visitedModules = new Set([1]);
+        const solvedCases = new Set();
+
+        function addXP(points) {
+            totalXP += points;
+            document.getElementById('header-xp').textContent = `${totalXP} XP`;
+            updateRankBadge();
+            updateOverallProgress();
+        }
+
+        function updateRankBadge() {
+            const rankEl = document.getElementById('header-rank');
+            if (totalXP >= 350) rankEl.textContent = "Arquitecto Cloud 4.0";
+            else if (totalXP >= 200) rankEl.textContent = "Ingeniero Edge & Nube";
+            else if (totalXP >= 100) rankEl.textContent = "Técnico Conectado";
+            else rankEl.textContent = "Aprendiz Cloud";
+        }
+
+        function updateOverallProgress() {
+            const modProgress = (visitedModules.size / 5) * 40;
+            const caseProgress = (solvedCases.size / 5) * 35;
+            const testProgress = lastEvaluationData ? 25 : 0;
+            const totalPct = Math.min(100, Math.round(modProgress + caseProgress + testProgress));
+            document.getElementById('header-progress-bar').style.width = `${totalPct}%`;
+            document.getElementById('header-progress-text').textContent = `${totalPct}%`;
+        }
+
+        function switchModule(modNum) {
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`module-${i}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-btn-${i}`);
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-sky-100', 'hover:bg-sky-900/70');
+            }
+            document.getElementById(`module-${modNum}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-btn-${modNum}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-sky-100', 'hover:bg-sky-900/70');
+
+            if (!visitedModules.has(modNum)) {
+                visitedModules.add(modNum);
+                addXP(25);
+            }
+            if (modNum === 5) {
+                refreshSendTabUI();
+            }
+        }
+
+        // =====================================================================
+        // PESTAÑA 1: LÍNEA TEMPORAL Y 4 PILARES
+        // =====================================================================
+        const erasData = [
+            {
+                badge: "1960s",
+                title: "Mainframes Compartidos",
+                desc: "Ordenadores centrales gigantescos y muy costosos a los que se conectaban múltiples usuarios mediante terminales para compartir tiempo de cálculo. Es la semilla conceptual de la nube.",
+                industry: "Aplicación Industrial: Primeros sistemas centralizados de planificación de recursos (MRP) en grandes factorías.",
+                icon: "fa-server"
+            },
+            {
+                badge: "1990s",
+                title: "Virtualización",
+                desc: "Mediante hipervisores, un mismo servidor físico se divide en múltiples máquinas virtuales independientes, optimizando el uso del hardware y aislando sistemas.",
+                industry: "Aplicación Industrial: Consolidación de servidores SCADA y bases de datos de planta en menos equipos.",
+                icon: "fa-layer-group"
+            },
+            {
+                badge: "2000s",
+                title: "Servicios Web (AWS)",
+                desc: "Nace la nube moderna con plataformas como Amazon Web Services: alquiler instantáneo de potencia de cómputo y almacenamiento por Internet bajo modelo de pago por uso.",
+                industry: "Aplicación Industrial: Pymes industriales acceden a infraestructura global sin grandes inversiones iniciales.",
+                icon: "fa-cloud"
+            },
+            {
+                badge: "Presente y Futuro",
+                title: "Nube Híbrida, Edge Computing e IA",
+                desc: "La nube centralizada se complementa con procesamiento cercano al dato (Edge, Fog y Mist) para conectar sensores IoT industriales en tiempo real e Inteligencia Artificial.",
+                industry: "Aplicación Industrial: Fábricas inteligentes (Industria 4.0), mantenimiento predictivo y robótica conectada.",
+                icon: "fa-robot"
+            }
+        ];
+
+        function selectEra(index) {
+            const data = erasData[index];
+            document.querySelectorAll('.era-btn').forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-[#0284C7]', 'bg-sky-50');
+                } else {
+                    btn.classList.add('border-slate-200', 'bg-white');
+                    btn.classList.remove('border-[#0284C7]', 'bg-sky-50');
+                }
+            });
+            document.getElementById('era-badge').textContent = data.badge;
+            document.getElementById('era-title').textContent = data.title;
+            document.getElementById('era-desc').textContent = data.desc;
+            document.getElementById('era-industry').innerHTML = `<i class="fa-solid fa-industry mr-1"></i> ${data.industry}`;
+            document.getElementById('era-icon-box').innerHTML = `<i class="fa-solid ${data.icon}"></i>`;
+        }
+
+        let faucetOn = false;
+        function toggleFaucet() {
+            faucetOn = !faucetOn;
+            const btn = document.getElementById('faucet-toggle-btn');
+            const led = document.getElementById('faucet-led');
+            const label = document.getElementById('faucet-btn-label');
+            const statusText = document.getElementById('faucet-status-text');
+            const c1 = document.getElementById('coin-1');
+            const c2 = document.getElementById('coin-2');
+
+            if (faucetOn) {
+                btn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all bg-[#D97706] text-white flex items-center gap-2 shadow-sm";
+                led.className = "w-2.5 h-2.5 rounded-full bg-white animate-ping";
+                label.textContent = "CERRAR (OFF)";
+                statusText.textContent = "ON · Consumiendo recursos (0,50 €/h)";
+                statusText.className = "text-xs font-semibold text-[#D97706]";
+                c1.classList.remove('hidden');
+                c2.classList.remove('hidden');
+            } else {
+                btn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all bg-slate-200 text-slate-700 hover:bg-slate-300 flex items-center gap-2 shadow-sm";
+                led.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+                label.textContent = "ABRIR (ON)";
+                statusText.textContent = "OFF · Grifo cerrado (0,00 €/h)";
+                statusText.className = "text-xs font-semibold text-slate-500";
+                c1.classList.add('hidden');
+                c2.classList.add('hidden');
+            }
+        }
+
+        function updatePayAsYouGo() {
+            const hours = parseInt(document.getElementById('hours-slider').value);
+            document.getElementById('hours-val').textContent = `${hours} horas/día`;
+            const annualCloud = Math.round(hours * 0.50 * 365);
+            const annualLocal = 4800;
+            const savings = Math.round(((annualLocal - annualCloud) / annualLocal) * 100);
+
+            document.getElementById('cloud-annual-cost').innerHTML = `${annualCloud.toLocaleString('es-ES')} € <span class="text-xs font-normal text-[#0284C7]">/año</span>`;
+            const badge = document.getElementById('cloud-savings-badge');
+            if (savings > 0) {
+                badge.textContent = `Ahorro estimado: ${savings}% frente a compra`;
+                badge.className = "text-[11px] text-emerald-700 font-bold mt-0.5";
+            } else {
+                badge.textContent = `Uso continuo 24/7 (evaluar tarifa reservada)`;
+                badge.className = "text-[11px] text-amber-700 font-bold mt-0.5";
+            }
+        }
+
+        const scaleLevels = {
+            1: { label: "Mínima (2 vCPU · 4 GB RAM)", nodes: "1 Instancia Activa", h: [20, 25, 20, 20, 20], text: "Taller detenido en turno nocturno. Potencia reducida al mínimo para ahorrar." },
+            2: { label: "Carga Normal (4 vCPU · 16 GB RAM)", nodes: "2 Instancias Activas", h: [30, 45, 45, 40, 25], text: "Turno estándar de mecanizado CNC operando con normalidad." },
+            3: { label: "Carga Media-Alta (8 vCPU · 32 GB RAM)", nodes: "4 Instancias Activas", h: [35, 55, 68, 60, 35], text: "Múltiples celdas robotizadas enviando telemetría de calidad." },
+            4: { label: "Alta Demanda (16 vCPU · 64 GB RAM)", nodes: "8 Instancias Activas", h: [40, 65, 85, 75, 45], text: "Simulación 3D CAD/CAM y gemelo digital en tiempo real." },
+            5: { label: "Potencia Máxima (32 vCPU · 128 GB RAM)", nodes: "16 Instancias Activas", h: [45, 75, 100, 85, 50], text: "Pico máximo de producción + entrenamiento de IA sin pérdida de rendimiento." }
+        };
+
+        function updateScalability() {
+            const val = document.getElementById('scale-slider').value;
+            const info = scaleLevels[val];
+            document.getElementById('scale-status-label').textContent = info.label;
+            document.getElementById('scale-nodes-count').textContent = info.nodes;
+            document.getElementById('scale-scenario-text').innerHTML = `<i class="fa-solid fa-circle-info text-amber-400 mr-1"></i> ${info.text}`;
+            info.h.forEach((heightPct, i) => {
+                document.getElementById(`bar-${i+1}`).style.height = `${heightPct}%`;
+            });
+        }
+
+        const nodeStates = { eu: true, us: true, sa: true, asia: true };
+        const nodeNames = { eu: "Europa", us: "Norteamérica", sa: "Sudamérica", asia: "Asia" };
+
+        function toggleCloudNode(id) {
+            const activeCount = Object.values(nodeStates).filter(Boolean).length;
+            if (nodeStates[id] && activeCount === 1) {
+                document.getElementById('ha-log-msg').textContent = `> [AVISO] Debe quedar al menos 1 región activa para sostener el servicio.`;
+                return;
+            }
+            nodeStates[id] = !nodeStates[id];
+            const circle = document.getElementById(`node-circle-${id}`);
+            const statusBadge = document.getElementById('ha-service-status');
+            const log = document.getElementById('ha-log-msg');
+
+            if (!nodeStates[id]) {
+                circle.setAttribute('fill', '#e11d48');
+                const backup = Object.keys(nodeStates).find(k => nodeStates[k]);
+                statusBadge.innerHTML = `<i class="fa-solid fa-rotate mr-1"></i> FAILOVER ACTIVO (99.99% OK)`;
+                statusBadge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40";
+                log.textContent = `> [FALLO EN ${nodeNames[id].toUpperCase()}] Relevo transparente hacia ${nodeNames[backup]}. El usuario no nota corte.`;
+            } else {
+                circle.setAttribute('fill', '#0284C7');
+                if (Object.values(nodeStates).every(Boolean)) {
+                    statusBadge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> SERVICIO ACTIVO (100%)`;
+                    statusBadge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+                    log.textContent = `> [OK] Región ${nodeNames[id]} recuperada y replicada.`;
+                }
+            }
+        }
+
+        function resetNodes() {
+            Object.keys(nodeStates).forEach(k => {
+                nodeStates[k] = true;
+                document.getElementById(`node-circle-${k}`).setAttribute('fill', '#0284C7');
+            });
+            const statusBadge = document.getElementById('ha-service-status');
+            statusBadge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> SERVICIO ACTIVO (100%)`;
+            statusBadge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+            document.getElementById('ha-log-msg').textContent = `> Red global sincronizada. Haz clic en EU, NA, SA o AS para provocar un fallo.`;
+        }
+
+        function setCentralizationView(type) {
+            const btnLocal = document.getElementById('cent-btn-local');
+            const btnCloud = document.getElementById('cent-btn-cloud');
+            const container = document.getElementById('cent-card-content');
+
+            if (type === 'local') {
+                btnLocal.className = "py-2 px-3 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition-all";
+                btnCloud.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all";
+                container.className = "bg-rose-50/70 border border-rose-200 rounded-xl p-4 transition-all";
+                container.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-plug-circle-exclamation"></i>
+                        </div>
+                        <div class="space-y-1.5 text-xs">
+                            <h4 class="font-bold text-rose-950 text-sm">Sala Técnica Improvisada en Taller/Oficina</h4>
+                            <ul class="space-y-1 text-rose-900">
+                                <li><i class="fa-solid fa-xmark mr-1.5 text-rose-600"></i> Cableado desordenado y riesgo de fallo térmico.</li>
+                                <li><i class="fa-solid fa-xmark mr-1.5 text-rose-600"></i> Vulnerable a cortes eléctricos o robos físicos.</li>
+                                <li><i class="fa-solid fa-xmark mr-1.5 text-rose-600"></i> Mantenimiento y actualizaciones a cargo de la propia empresa.</li>
+                            </ul>
+                        </div>
+                    </div>`;
+            } else {
+                btnCloud.className = "py-2 px-3 rounded-lg text-xs font-bold bg-white text-[#0F3D5E] shadow-sm transition-all";
+                btnLocal.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all";
+                container.className = "bg-sky-50/80 border border-sky-200 rounded-xl p-4 transition-all";
+                container.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-[#0284C7] text-white flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-building-shield"></i>
+                        </div>
+                        <div class="space-y-1.5 text-xs">
+                            <h4 class="font-bold text-[#0F3D5E] text-sm">Centro de Datos (Data Center) Especializado</h4>
+                            <ul class="space-y-1 text-sky-950">
+                                <li><i class="fa-solid fa-check mr-1.5 text-emerald-600"></i> Racks climatizados de precisión y cableado estructurado.</li>
+                                <li><i class="fa-solid fa-check mr-1.5 text-emerald-600"></i> Doble acometida eléctrica, SAI y generadores de respaldo.</li>
+                                <li><i class="fa-solid fa-check mr-1.5 text-emerald-600"></i> Vigilancia física 24/7, extinción automática e ISO 27001.</li>
+                            </ul>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        // =====================================================================
+        // PESTAÑA 2: MODELOS DE NUBE
+        // =====================================================================
+        const serviceModelsData = {
+            onprem: {
+                apps: 'client', os: 'client', infra: 'client',
+                title: "On-Premise · Infraestructura Local Tradicional",
+                subtitle: "El cliente compra, instala y gestiona las 3 capas",
+                desc: "Todos los servidores, redes, sistemas operativos y aplicaciones residen dentro de la propia empresa. Requiere máxima inversión inicial y mantenimiento interno.",
+                examples: "Servidor físico instalado en el cuarto de comunicaciones de la fábrica ejecutando el ERP y SCADA local.",
+                icon: "fa-building"
+            },
+            iaas: {
+                apps: 'client', os: 'client', infra: 'provider',
+                title: "IaaS · Infraestructura como Servicio",
+                subtitle: "Máximo control y flexibilidad sobre recursos virtualizados",
+                desc: "Recursos de infraestructura virtualizados (servidores, redes, almacenamiento). El cliente controla el sistema operativo y sus aplicaciones, pero se olvida del hardware físico.",
+                examples: "Amazon EC2, Azure Virtual Machines, Google Compute Engine (para alojar un servidor SCADA propio).",
+                icon: "fa-network-wired"
+            },
+            paas: {
+                apps: 'client', os: 'provider', infra: 'provider',
+                title: "PaaS · Plataforma como Servicio",
+                subtitle: "Entorno para desarrollar, desplegar y gestionar aplicaciones",
+                desc: "El proveedor gestiona hardware, virtualización, sistema operativo y middleware. Ideal para acelerar el desarrollo de software industrial sin administrar servidores.",
+                examples: "AWS IoT Core, Azure App Service, Google App Engine.",
+                icon: "fa-code"
+            },
+            saas: {
+                apps: 'provider', os: 'provider', infra: 'provider',
+                title: "SaaS · Software como Servicio",
+                subtitle: "Aplicaciones listas para usar a través de un navegador web",
+                desc: "El proveedor gestiona todo. El usuario accede directamente desde el navegador web sin instalar ni actualizar nada.",
+                examples: "Autodesk Fusion 360 (CAD en la nube), Google Workspace, Microsoft 365.",
+                icon: "fa-window-maximize"
+            }
+        };
+
+        function selectServiceModel(modelKey) {
+            const m = serviceModelsData[modelKey];
+            document.querySelectorAll('.srv-btn').forEach(btn => {
+                btn.classList.remove('border-[#0284C7]', 'bg-sky-50');
+                btn.classList.add('border-slate-200', 'bg-white');
+            });
+            const activeBtn = document.getElementById(`srv-btn-${modelKey}`);
+            activeBtn.classList.remove('border-slate-200', 'bg-white');
+            activeBtn.classList.add('border-[#0284C7]', 'bg-sky-50');
+
+            applyLayerStyle('apps', m.apps);
+            applyLayerStyle('os', m.os);
+            applyLayerStyle('infra', m.infra);
+
+            document.getElementById('srv-detail-title').textContent = m.title;
+            document.getElementById('srv-detail-subtitle').textContent = m.subtitle;
+            document.getElementById('srv-detail-desc').textContent = m.desc;
+            document.getElementById('srv-detail-examples').textContent = m.examples;
+            document.getElementById('srv-detail-icon').innerHTML = `<i class="fa-solid ${m.icon}"></i>`;
+        }
+
+        function applyLayerStyle(layerId, owner) {
+            const box = document.getElementById(`layer-${layerId}`);
+            const badge = document.getElementById(`badge-${layerId}`);
+            if (owner === 'client') {
+                box.className = "p-5 rounded-2xl bg-[#0284C7] text-white shadow-md transition-all duration-300 flex items-center justify-between border-2 border-sky-300";
+                badge.textContent = "Cliente (Azul)";
+            } else {
+                box.className = "p-5 rounded-2xl bg-[#D97706] text-white shadow-md transition-all duration-300 flex items-center justify-between border-2 border-amber-300";
+                badge.textContent = "Proveedor (Naranja)";
+            }
+        }
+
+        function selectDeployModel(type) {
+            const cards = {
+                publica: document.getElementById('dep-card-publica'),
+                privada: document.getElementById('dep-card-privada'),
+                hibrida: document.getElementById('dep-card-hibrida')
+            };
+            Object.keys(cards).forEach(k => {
+                cards[k].className = "text-left rounded-2xl border-2 border-slate-200 bg-white p-5 flex flex-col justify-between transition-all";
+            });
+            const textEl = document.getElementById('deploy-recommendation-text');
+            if (type === 'publica') {
+                cards.publica.className = "text-left rounded-2xl border-2 border-[#0284C7] bg-sky-50/50 p-5 flex flex-col justify-between transition-all shadow-sm";
+                textEl.innerHTML = `<strong>Recomendación Industrial (Nube Pública):</strong> Ideal para pymes sin capital inicial en servidores, trabajo colaborativo remoto y análisis de datos no confidenciales con ahorro de costes.`;
+            } else if (type === 'privada') {
+                cards.privada.className = "text-left rounded-2xl border-2 border-[#0F3D5E] bg-slate-100/80 p-5 flex flex-col justify-between transition-all shadow-sm";
+                textEl.innerHTML = `<strong>Recomendación Industrial (Nube Privada):</strong> Recomendada cuando existen requisitos estrictos de privacidad, patentes industriales, planos confidenciales o datos transaccionales sensibles.`;
+            } else {
+                cards.hibrida.className = "text-left rounded-2xl border-2 border-[#D97706] bg-amber-50/50 p-5 flex flex-col justify-between transition-all shadow-sm";
+                textEl.innerHTML = `<strong>Recomendación Industrial (Nube Híbrida):</strong> La opción más equilibrada en Industria 4.0: mantiene los datos críticos de producción en nube privada y usa la nube pública para Big Data e IA.`;
+            }
+        }
+
+        // =====================================================================
+        // PESTAÑA 3: LABORATORIO DISTRIBUIDO (MIST / EDGE / FOG / CLOUD)
+        // =====================================================================
+        let internetConnected = true;
+
+        function toggleInternet() {
+            internetConnected = !internetConnected;
+            const statusLabel = document.getElementById('wan-status-label');
+            const btn = document.getElementById('wan-toggle-btn');
+            const cloudTag = document.getElementById('cloud-wan-tag');
+            const headerDot = document.getElementById('header-cloud-dot');
+            const headerStatus = document.getElementById('header-cloud-status');
+            const consoleBox = document.getElementById('telemetry-console');
+
+            if (internetConnected) {
+                statusLabel.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span> CONECTADO`;
+                statusLabel.className = "text-sm font-bold text-emerald-400 flex items-center gap-1.5";
+                btn.innerHTML = `<i class="fa-solid fa-wifi-slash mr-1"></i> Simular Corte de Internet`;
+                btn.className = "px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow";
+                cloudTag.textContent = "ONLINE";
+                cloudTag.className = "text-[10px] font-mono bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded";
+                headerDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+                headerStatus.textContent = "ONLINE";
+                headerStatus.className = "text-xs font-mono font-bold text-emerald-300";
+                consoleBox.innerHTML = `<p class="text-emerald-400">[RED RESTAURADA] Enlace WAN operativo. Sincronizando búfer Edge/Fog con Cloud...</p>`;
+            } else {
+                statusLabel.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> SIN CONEXIÓN (OFFLINE)`;
+                statusLabel.className = "text-sm font-bold text-rose-400 flex items-center gap-1.5";
+                btn.innerHTML = `<i class="fa-solid fa-wifi mr-1"></i> Reconectar Internet`;
+                btn.className = "px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow";
+                cloudTag.textContent = "INACCESIBLE";
+                cloudTag.className = "text-[10px] font-mono bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded";
+                headerDot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+                headerStatus.textContent = "OFFLINE";
+                headerStatus.className = "text-xs font-mono font-bold text-rose-300";
+                consoleBox.innerHTML = `<p class="text-rose-400">[CORTE DE INTERNET] Cloud remoto inaccesible.</p><p class="text-amber-300">> Prueba ahora qué tareas de Mist, Edge y Fog siguen funcionando de forma autónoma.</p>`;
+            }
+        }
+
+        function simulatePacket(tier) {
+            ['cloud', 'fog', 'edge', 'mist'].forEach(t => {
+                document.getElementById(`tier-${t}`).className = "p-4 rounded-xl bg-slate-900/60 border-2 border-sky-800 transition-all flex items-center justify-between";
+            });
+
+            const targetBox = document.getElementById(`tier-${tier}`);
+            const latBadge = document.getElementById('sim-latency-badge');
+            const consoleBox = document.getElementById('telemetry-console');
+
+            if (tier === 'mist') {
+                targetBox.classList.replace('border-sky-800', 'border-amber-400');
+                targetBox.classList.add('bg-amber-950/40');
+                latBadge.textContent = "Latencia: < 2 ms · Mist";
+                consoleBox.innerHTML = `
+                    <p class="text-amber-300">[MIST COMPUTING · 1.2 ms] Microcontrolador del sensor detecta colisión en brazo robótico.</p>
+                    <p class="text-emerald-400">✔ Parada de emergencia ejecutada localmente al instante. ${!internetConnected ? '(100% operativo sin Internet)' : ''}</p>`;
+            } else if (tier === 'edge') {
+                targetBox.classList.replace('border-sky-800', 'border-orange-400');
+                targetBox.classList.add('bg-orange-950/40');
+                latBadge.textContent = "Latencia: < 10 ms · Edge";
+                consoleBox.innerHTML = `
+                    <p class="text-orange-300">[EDGE COMPUTING · 6 ms] Nodo IPC junto a la celda analiza temperatura de soldadura y visión artificial.</p>
+                    <p class="text-emerald-400">✔ Ajuste de intensidad en tiempo real y ahorro de ancho de banda. ${!internetConnected ? '(Autónomo sin Internet)' : ''}</p>`;
+            } else if (tier === 'fog') {
+                targetBox.classList.replace('border-sky-800', 'border-purple-400');
+                targetBox.classList.add('bg-purple-950/40');
+                latBadge.textContent = "Latencia: ~25 ms · Fog";
+                consoleBox.innerHTML = `
+                    <p class="text-purple-300">[FOG COMPUTING · 24 ms] Pasarela de red local agrega datos de las 8 líneas de la fábrica.</p>
+                    <p class="text-emerald-400">✔ Sincronización de planta completada en red LAN. ${!internetConnected ? '(Operativo sin salida a Internet)' : ''}</p>`;
+            } else if (tier === 'cloud') {
+                if (!internetConnected) {
+                    targetBox.classList.replace('border-sky-800', 'border-rose-500');
+                    targetBox.classList.add('bg-rose-950/40');
+                    latBadge.textContent = "ERROR: Sin conexión WAN";
+                    consoleBox.innerHTML = `
+                        <p class="text-rose-400">[CLOUD COMPUTING · TIMEOUT] Imposible conectar con el servidor remoto sin Internet.</p>
+                        <p class="text-amber-300">⚠ El nodo Edge guarda el histórico en caché local hasta recuperar la conexión.</p>`;
+                } else {
+                    targetBox.classList.replace('border-sky-800', 'border-sky-400');
+                    targetBox.classList.add('bg-sky-900/50');
+                    latBadge.textContent = "Latencia: > 120 ms · Cloud";
+                    consoleBox.innerHTML = `
+                        <p class="text-sky-300">[CLOUD COMPUTING · 145 ms] Histórico mensual enviado al centro de datos para entrenamiento IA.</p>
+                        <p class="text-emerald-400">✔ Modelo predictivo actualizado: próxima revisión de servomotor estimada en 21 días.</p>`;
+                }
+            }
+        }
+
+        // =====================================================================
+        // PESTAÑA 4: 5 CASOS PRÁCTICOS Y TEST FINAL
+        // =====================================================================
+        const practicalCases = [
+            {
+                id: 1,
+                title: "Caso 1: Control de soldadura robótica en tiempo real",
+                scenario: "Una celda de soldadura láser necesita corregir la trayectoria del cabezal en menos de 5 milisegundos ante variaciones térmicas, incluso si falla el acceso a Internet.",
+                options: [
+                    { text: "Cloud Computing remoto", correct: false },
+                    { text: "Edge / Mist Computing (Procesamiento local)", correct: true },
+                    { text: "Nube Pública SaaS", correct: false }
+                ],
+                explanation: "¡Correcto! Las decisiones críticas de control industrial exigen baja latencia (<10 ms) y autonomía sin depender de conectividad externa."
+            },
+            {
+                id: 2,
+                title: "Caso 2: Analítica histórica de producción de 5 años",
+                scenario: "La dirección industrial quiere cruzar 5 años de registros de consumo energético y tiempos de ciclo de 15 fábricas para entrenar algoritmos complejos de IA.",
+                options: [
+                    { text: "Cloud Computing (Potencia centralizada Big Data)", correct: true },
+                    { text: "Mist Computing en el microcontrolador del sensor", correct: false },
+                    { text: "Un ordenador portátil sin red", correct: false }
+                ],
+                explanation: "¡Exacto! El almacenamiento masivo a largo plazo y el entrenamiento de modelos complejos de IA es el punto fuerte del Cloud Computing."
+            },
+            {
+                id: 3,
+                title: "Caso 3: Datos transaccionales críticos vs. Datos analíticos",
+                scenario: "Una empresa maneja datos transaccionales de alta confidencialidad y baja tolerancia a riesgos junto con grandes volúmenes de datos de análisis.",
+                options: [
+                    { text: "Subir todo sin cifrar a Nube Pública", correct: false },
+                    { text: "Nube Híbrida (Privada para transaccional crítico + Pública para análisis)", correct: true },
+                    { text: "Descartar los datos de análisis", correct: false }
+                ],
+                explanation: "¡Muy bien! Los datos transaccionales presentan más riesgos al migrar que los de análisis; la Nube Híbrida aporta el equilibrio óptimo."
+            },
+            {
+                id: 4,
+                title: "Caso 4: Pyme sin presupuesto inicial de CPD",
+                scenario: "Una ingeniería recién creada no dispone de capital para comprar servidores ni sala climatizada, y su carga informática varía mucho cada mes.",
+                options: [
+                    { text: "Comprar servidores On-Premise sobredimensionados", correct: false },
+                    { text: "Cloud con Pago por Uso y Escalabilidad", correct: true },
+                    { text: "Construir un Data Center propio", correct: false }
+                ],
+                explanation: "¡Acertaste! El Pago por Uso y la Escalabilidad eliminan la inversión inicial (CAPEX) y ajustan el gasto al consumo real."
+            },
+            {
+                id: 5,
+                title: "Caso 5: Fábrica multisede con equipos distribuidos",
+                scenario: "Ingenieros de tres países necesitan colaborar simultáneamente en los mismos planos 3D desde sus navegadores web sin instalar software pesado local.",
+                options: [
+                    { text: "IaaS (Infraestructura como Servicio)", correct: false },
+                    { text: "PaaS (Plataforma como Servicio)", correct: false },
+                    { text: "SaaS (Software como Servicio)", correct: true }
+                ],
+                explanation: "¡Perfecto! SaaS ofrece aplicaciones listas desde el navegador web impulsando la flexibilidad geográfica y la colaboración en tiempo real."
+            }
+        ];
+
+        function renderPracticalCases() {
+            const container = document.getElementById('cases-container');
+            container.innerHTML = practicalCases.map(c => `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3" id="case-card-${c.id}">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-[#0F3D5E] text-base">${c.title}</h4>
+                        <span id="case-status-${c.id}" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">Pendiente</span>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed">${c.scenario}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        ${c.options.map((opt, oIdx) => `
+                            <button onclick="answerCase(${c.id}, ${oIdx})" class="case-opt-${c.id} text-left p-3 rounded-xl border-2 border-slate-200 hover:border-[#0284C7] text-xs font-semibold text-slate-800 transition-all">
+                                ${opt.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="case-fb-${c.id}" class="hidden p-3.5 rounded-xl text-xs"></div>
+                </div>
+            `).join('');
+        }
+
+        function answerCase(caseId, optIdx) {
+            const c = practicalCases.find(item => item.id === caseId);
+            const chosen = c.options[optIdx];
+            const fb = document.getElementById(`case-fb-${caseId}`);
+            const status = document.getElementById(`case-status-${caseId}`);
+            const buttons = document.querySelectorAll(`.case-opt-${caseId}`);
+
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (c.options[i].correct) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                } else if (i === optIdx && !chosen.correct) {
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950');
+                }
+            });
+
+            fb.classList.remove('hidden');
+            if (chosen.correct) {
+                fb.className = "p-3.5 rounded-xl text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium";
+                fb.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> ${c.explanation}`;
+                status.textContent = "Resuelto (+30 XP)";
+                status.className = "text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold";
+                if (!solvedCases.has(caseId)) {
+                    solvedCases.add(caseId);
+                    addXP(30);
+                    document.getElementById('cases-score-badge').textContent = `Casos resueltos: ${solvedCases.size} / 5`;
+                }
+            } else {
+                fb.className = "p-3.5 rounded-xl text-xs bg-rose-50 border border-rose-200 text-rose-900 font-medium";
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i> No es la opción óptima. ${c.explanation}`;
+                status.textContent = "Revisado";
+                status.className = "text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold";
+            }
+        }
+
+        function switchEvalSubtab(tab) {
+            const casesPanel = document.getElementById('eval-cases-panel');
+            const quizPanel = document.getElementById('eval-quiz-panel');
+            const btnCases = document.getElementById('subtab-cases');
+            const btnQuiz = document.getElementById('subtab-quiz');
+
+            if (tab === 'cases') {
+                casesPanel.classList.remove('hidden');
+                quizPanel.classList.add('hidden');
+                btnCases.className = "px-4 py-2 rounded-lg text-xs font-bold bg-[#0284C7] text-white shadow transition-all";
+                btnQuiz.className = "px-4 py-2 rounded-lg text-xs font-bold text-slate-700 hover:text-slate-900 transition-all";
+            } else {
+                casesPanel.classList.add('hidden');
+                quizPanel.classList.remove('hidden');
+                btnQuiz.className = "px-4 py-2 rounded-lg text-xs font-bold bg-[#0284C7] text-white shadow transition-all";
+                btnCases.className = "px-4 py-2 rounded-lg text-xs font-bold text-slate-700 hover:text-slate-900 transition-all";
+            }
+        }
+
+        // =====================================================================
+        // TEST FINAL DE 10 PREGUNTAS
+        // =====================================================================
+        const quizQuestions = [
+            {
+                q: "¿Con qué servicio cotidiano se compara la computación en la nube por su principio de 'pagar solo por lo que se consume'?",
+                options: ["La factura de la luz (electricidad)", "La compra de un edificio industrial", "Un alquiler de cuota fija sin límite", "El mantenimiento anual de maquinaria"],
+                answer: 0,
+                rationale: "La nube funciona como la electricidad: solo pagas por los recursos informáticos que realmente consumes."
+            },
+            {
+                q: "¿Cuáles son los cuatro pilares fundamentales sobre los que se sostiene la computación en la nube?",
+                options: ["Pago por uso, Escalabilidad, Alta disponibilidad y Centralización", "Hardware local, Latencia alta, Compra fija y Monousuario", "Mist, Fog, Edge y Satélite", "Windows, Linux, macOS y Android"],
+                answer: 0,
+                rationale: "Los 4 pilares fundamentales son: Pago por uso, Escalabilidad, Alta disponibilidad y Centralización."
+            },
+            {
+                q: "¿Qué pilar permite ajustar los recursos informáticos hacia arriba o hacia abajo al instante según la demanda?",
+                options: ["Centralización", "Escalabilidad", "Latencia cero", "Virtualización estática"],
+                answer: 1,
+                rationale: "La escalabilidad ofrece respuesta instantánea para ampliar o reducir potencia sin demoras."
+            },
+            {
+                q: "En el modelo SaaS (Software como Servicio), ¿qué capas gestiona el cliente?",
+                options: ["Todas las capas técnicas", "Solo el Sistema Operativo", "Ninguna capa técnica: utiliza la aplicación lista desde un navegador web", "Únicamente los servidores físicos"],
+                answer: 2,
+                rationale: "En SaaS el proveedor gestiona toda la pila (infraestructura, SO, aplicaciones y datos)."
+            },
+            {
+                q: "Cuando una empresa alquila servidores virtualizados y redes, pero ella misma gestiona el Sistema Operativo y sus aplicaciones, hablamos de:",
+                options: ["SaaS (Software como Servicio)", "PaaS (Plataforma como Servicio)", "IaaS (Infraestructura como Servicio)", "Mist Computing"],
+                answer: 2,
+                rationale: "En IaaS el proveedor gestiona la infraestructura física y virtualización, y el cliente administra SO, middleware, aplicaciones y datos."
+            },
+            {
+                q: "¿Qué modelo de implementación combina una nube privada interna con una nube pública externa?",
+                options: ["Nube Comunitaria", "Nube Híbrida", "Nube Local", "Nube Cerrada"],
+                answer: 1,
+                rationale: "La Nube Híbrida une nubes públicas y privadas para obtener mayor flexibilidad y control."
+            },
+            {
+                q: "¿Cuál es la principal ventaja del Edge Computing frente al Cloud Computing en entornos industriales?",
+                options: ["Mayor capacidad de almacenamiento histórico de 20 años", "Baja latencia inmediata, ahorro de ancho de banda y operación sin conexión", "No requiere ningún hardware cerca de la máquina", "Sustituye a los centros de datos globales"],
+                answer: 1,
+                rationale: "Edge Computing acerca el procesamiento al origen de los datos, logrando baja latencia y operación autónoma sin Internet."
+            },
+            {
+                q: "En la arquitectura distribuida (Nivel 1 a 7), ¿dónde se realiza el procesamiento en el modelo Mist Computing?",
+                options: ["En centros de datos remotos (Nivel 4–7)", "En servidores intermedios de red local (Nivel 3)", "Directamente en los microcontroladores de los sensores o dispositivos finales (Nivel 1)", "En navegadores web"],
+                answer: 2,
+                rationale: "Mist Computing toma decisiones directamente en los microcontroladores de los sensores con latencia casi nula."
+            },
+            {
+                q: "¿Para qué tipo de carga de trabajo es IDEAL el Cloud Computing centralizado?",
+                options: ["Parada de emergencia en 1 milisegundo", "Almacenar y analizar grandes volúmenes de datos históricos (Big Data) y entrenar IA", "Control directo de electroválvulas sin conexión a red", "Sustituir un sensor inductivo"],
+                answer: 1,
+                rationale: "La nube centralizada destaca en almacenamiento masivo histórico, Big Data y entrenamiento de modelos de IA."
+            },
+            {
+                q: "Al planificar una migración a la nube, ¿qué tipo de datos presentan mayor riesgo y menor compatibilidad inicial?",
+                options: ["Datos de análisis histórico", "Datos transaccionales", "Manuales técnicos en PDF", "Informes estadísticos mensuales"],
+                answer: 1,
+                rationale: "Los datos transaccionales presentan más riesgos y requisitos estrictos que los datos de análisis."
+            }
+        ];
+
+        let currentQIndex = 0;
+        let quizScore = 0;
+        let userAnswers = [];
+        let studentFullName = "";
+        let studentGroup = "1º Mecatrónica Industrial";
+        let studentEmail = "";
+        let lastEvaluationData = null;
+
+        function startIdentifiedQuiz() {
+            const nameInput = document.getElementById('student-fullname');
+            const groupInput = document.getElementById('student-group');
+            const emailInput = document.getElementById('student-email');
+            const errMsg = document.getElementById('student-name-error');
+
+            const cleanName = nameInput.value.trim();
+            if (cleanName.length < 3) {
+                errMsg.classList.remove('hidden');
+                nameInput.classList.add('border-rose-500');
+                nameInput.focus();
+                return;
+            }
+
+            errMsg.classList.add('hidden');
+            nameInput.classList.remove('border-rose-500');
+            studentFullName = cleanName;
+            studentGroup = groupInput.value.trim() || "1º Mecatrónica Industrial";
+            studentEmail = emailInput.value.trim() || "No especificado";
+
+            document.getElementById('quiz-student-setup').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            document.getElementById('quiz-active-student-badge').innerHTML = `<i class="fa-solid fa-user text-[#0284C7] mr-1"></i> ${studentFullName}`;
+
+            currentQIndex = 0;
+            quizScore = 0;
+            userAnswers = [];
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const qObj = quizQuestions[currentQIndex];
+            document.getElementById('quiz-q-counter').textContent = `Pregunta ${currentQIndex + 1} de ${quizQuestions.length}`;
+            document.getElementById('quiz-live-score').textContent = `Aciertos: ${quizScore}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQIndex + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('quiz-question-text').textContent = qObj.q;
+
+            const optsContainer = document.getElementById('quiz-options-container');
+            optsContainer.innerHTML = qObj.options.map((opt, idx) => `
+                <button onclick="selectQuizOption(${idx})" class="quiz-opt-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-[#0284C7] hover:bg-sky-50/40 font-medium text-sm text-slate-800 transition-all flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function selectQuizOption(selectedIdx) {
+            const qObj = quizQuestions[currentQIndex];
+            const isCorrect = selectedIdx === qObj.answer;
+            userAnswers.push({
+                question: qObj.q,
+                chosen: qObj.options[selectedIdx],
+                correct: qObj.options[qObj.answer],
+                isCorrect,
+                rationale: qObj.rationale
+            });
+
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === qObj.answer) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950');
+                }
+            });
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                quizScore++;
+                document.getElementById('quiz-live-score').textContent = `Aciertos: ${quizScore}`;
+                fb.className = "mt-5 p-4 rounded-xl text-sm border bg-emerald-50 border-emerald-200 text-emerald-900";
+                fb.innerHTML = `<p class="font-bold"><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> ¡Correcto!</p><p class="mt-1 text-xs">${qObj.rationale}</p>`;
+            } else {
+                fb.className = "mt-5 p-4 rounded-xl text-sm border bg-rose-50 border-rose-200 text-rose-900";
+                fb.innerHTML = `<p class="font-bold"><i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i> Incorrecto</p><p class="mt-1 text-xs">${qObj.rationale}</p>`;
+            }
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.querySelector('span').textContent = currentQIndex === quizQuestions.length - 1 ? "Finalizar y Preparar Envío" : "Siguiente Pregunta";
+        }
+
+        function nextQuizQuestion() {
+            currentQIndex++;
+            if (currentQIndex < quizQuestions.length) {
+                renderQuizQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function generateVerificationCode(name, score, xp) {
+            const raw = `${name.toUpperCase()}|${score}|${xp}|UD03DASP1665`;
+            let hash = 0;
+            for (let i = 0; i < raw.length; i++) {
+                hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+                hash |= 0;
+            }
+            const hex = Math.abs(hash).toString(16).toUpperCase().padStart(8, '0').slice(0, 8);
+            return `DASP3-${score}0-${hex}`;
+        }
+
+        function sanitizeFileName(name) {
+            return name
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-zA-Z0-9\s_-]/g, "")
+                .trim()
+                .replace(/\s+/g, "_");
+        }
+
+        function showQuizResults() {
+            document.getElementById('quiz-card').classList.add('hidden');
+            const resCard = document.getElementById('quiz-result-card');
+            resCard.classList.remove('hidden');
+
+            const pct = Math.round((quizScore / quizQuestions.length) * 100);
+            const earnedXP = quizScore * 20;
+            addXP(earnedXP);
+
+            const misses = quizQuestions.length - quizScore;
+            const verifyCode = generateVerificationCode(studentFullName, quizScore, totalXP);
+            const now = new Date();
+            const timestampStr = now.toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'medium' });
+
+            let badgeTitle = "Aprendiz Digital";
+            if (pct >= 90) badgeTitle = "Arquitecto Cloud & Edge 4.0 (Sobresaliente)";
+            else if (pct >= 70) badgeTitle = "Especialista Sistemas Conectados (Notable)";
+            else if (pct >= 50) badgeTitle = "Técnico Cloud 4.0 (Aprobado)";
+
+            const safeName = sanitizeFileName(studentFullName || "Alumno");
+            const baseFilename = `Evaluacion_UD03_${safeName}`;
+
+            lastEvaluationData = {
+                studentName: studentFullName,
+                group: studentGroup,
+                email: studentEmail,
+                center: "I.E.S. La Campiña",
+                module: "1665 Digitalización Aplicada a los Sectores Productivos (DASP)",
+                unit: "UD.03 Computación en la Nube",
+                date: timestampStr,
+                score: quizScore,
+                totalQuestions: quizQuestions.length,
+                misses: misses,
+                percent: pct,
+                totalXP: totalXP,
+                casesSolved: solvedCases.size,
+                badge: badgeTitle,
+                verifyCode: verifyCode,
+                baseFilename: baseFilename,
+                answers: [...userAnswers]
+            };
+
+            updateOverallProgress();
+
+            document.getElementById('result-student-summary').textContent = `${studentFullName} · ${studentGroup}`;
+            document.getElementById('result-grade').textContent = `${quizScore}/10`;
+            document.getElementById('result-hits-misses').textContent = `${quizScore} ✔ / ${misses} ✘`;
+            document.getElementById('result-xp').textContent = `${totalXP} XP`;
+            document.getElementById('result-verify-code').textContent = verifyCode;
+            document.getElementById('result-badge-title').textContent = `Insignia: ${badgeTitle}`;
+
+            const reviewList = document.getElementById('quiz-review-list');
+            reviewList.innerHTML = `<h4 class="font-bold text-[#0F3D5E] text-sm mb-2">Revisión Detallada de Respuestas:</h4>` + userAnswers.map((item, i) => `
+                <div class="p-3 rounded-xl border text-xs ${item.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'}">
+                    <p class="font-bold text-slate-900">${i+1}. ${item.question}</p>
+                    <p class="mt-1 ${item.isCorrect ? 'text-emerald-800' : 'text-rose-800'}">
+                        Respuesta marcada: <strong>${item.chosen}</strong> ${!item.isCorrect ? `· Correcta: <strong>${item.correct}</strong>` : ''}
+                    </p>
+                </div>
+            `).join('');
+
+            const navBadge = document.getElementById('nav-send-badge');
+            if (navBadge) {
+                navBadge.textContent = "Listo";
+                navBadge.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#D97706] text-white font-bold";
+            }
+        }
+
+        // =====================================================================
+        // PESTAÑA 5: ENVÍO AUTOMÁTICO A GOOGLE DRIVE
+        // =====================================================================
+        function goToQuizFromSend() {
+            switchModule(4);
+            switchEvalSubtab('quiz');
+        }
+
+        function refreshSendTabUI() {
+            const webhookUrl = getActiveWebhookUrl();
+            const modePill = document.getElementById('send-mode-pill');
+            if (webhookUrl) {
+                modePill.textContent = "Modo: Envío Silencioso Apps Script Activo";
+                modePill.className = "text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold";
+            } else {
+                modePill.textContent = "Modo: Entrega Híbrida Automática Drive";
+                modePill.className = "text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0F3D5E] font-bold";
+            }
+
+            const missingPanel = document.getElementById('send-missing-panel');
+            const readyPanel = document.getElementById('send-ready-panel');
+
+            if (!lastEvaluationData) {
+                missingPanel.classList.remove('hidden');
+                readyPanel.classList.add('hidden');
+                return;
+            }
+
+            missingPanel.classList.add('hidden');
+            readyPanel.classList.remove('hidden');
+
+            const d = lastEvaluationData;
+            document.getElementById('preview-verify-code').textContent = d.verifyCode;
+            document.getElementById('preview-student-name').textContent = d.studentName;
+            document.getElementById('preview-student-group').textContent = `${d.group}${d.email !== 'No especificado' ? ' · ' + d.email : ''}`;
+            document.getElementById('preview-date').textContent = d.date;
+            document.getElementById('preview-badge').textContent = d.badge;
+            document.getElementById('preview-grade').textContent = `${d.score}/10`;
+            document.getElementById('preview-hits').textContent = `${d.score} / ${d.misses}`;
+            document.getElementById('preview-cases').textContent = `${d.casesSolved} / 5`;
+            document.getElementById('preview-xp').textContent = `${d.totalXP} XP`;
+
+            const tbody = document.getElementById('preview-answers-tbody');
+            tbody.innerHTML = d.answers.map((a, idx) => `
+                <tr class="${a.isCorrect ? 'bg-emerald-50/40' : 'bg-rose-50/40'}">
+                    <td class="p-2.5 font-mono font-bold text-slate-600 align-top">${idx + 1}</td>
+                    <td class="p-2.5 align-top">
+                        <p class="font-semibold text-slate-800">${a.question}</p>
+                        <p class="text-[11px] mt-0.5 ${a.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                            Marcada: <strong>${a.chosen}</strong>
+                        </p>
+                    </td>
+                    <td class="p-2.5 text-center font-bold align-top ${a.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">
+                        ${a.isCorrect ? '✔ OK' : '✘ Fallo'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function utf8ToBase64(str) {
+            return btoa(unescape(encodeURIComponent(str)));
+        }
+
+        async function executeAutomaticSubmission() {
+            if (!lastEvaluationData) {
+                goToQuizFromSend();
+                return;
+            }
+
+            const btn = document.getElementById('main-auto-send-btn');
+            const btnLabel = document.getElementById('main-auto-send-label');
+            const statusPill = document.getElementById('send-status-pill');
+            const progWrap = document.getElementById('send-progress-wrapper');
+            const progBar = document.getElementById('send-progress-bar');
+            const stepText = document.getElementById('send-step-text');
+            const stepPct = document.getElementById('send-step-pct');
+            const confirmBox = document.getElementById('send-confirmation-box');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-wait');
+            btnLabel.textContent = "Transmitiendo a Google Drive...";
+            statusPill.textContent = "Enviando...";
+            statusPill.className = "text-xs font-mono px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30";
+            progWrap.classList.remove('hidden');
+            confirmBox.classList.add('hidden');
+
+            const updateStep = (pct, msg) => {
+                progBar.style.width = `${pct}%`;
+                stepPct.textContent = `${pct}%`;
+                stepText.textContent = msg;
+            };
+
+            const webhookUrl = getActiveWebhookUrl();
+            const d = lastEvaluationData;
+            const filenameHtml = `${d.baseFilename}.html`;
+            const htmlContent = buildReportHTML(d);
+            const sentTime = new Date().toLocaleTimeString('es-ES');
+            const sealStr = `${d.verifyCode} · ${sentTime}`;
+
+            updateStep(35, "Generando Acta Oficial en HTML...");
+            await new Promise(r => setTimeout(r, 300));
+
+            updateStep(70, "Firmando código de verificación y copiando al portapapeles...");
+            copyEvaluationSummary();
+            await new Promise(r => setTimeout(r, 300));
+
+            if (webhookUrl) {
+                // MODO 1: Envío silencioso directo vía Google Apps Script Web App
+                updateStep(90, "Creando archivo en Google Drive del docente...");
+                try {
+                    const payload = {
+                        folderId: GOOGLE_DRIVE_FOLDER_ID,
+                        filename: filenameHtml,
+                        studentName: d.studentName,
+                        group: d.group,
+                        email: d.email,
+                        score: d.score,
+                        totalQuestions: d.totalQuestions,
+                        casesSolved: d.casesSolved,
+                        totalXP: d.totalXP,
+                        badge: d.badge,
+                        verifyCode: d.verifyCode,
+                        date: d.date,
+                        htmlBase64: utf8ToBase64(htmlContent)
+                    };
+
+                    await fetch(webhookUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    updateStep(100, "¡Informe enviado automáticamente a Drive!");
+                    statusPill.textContent = "Enviado ✔";
+                    statusPill.className = "text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+
+                    const navBadge = document.getElementById('nav-send-badge');
+                    navBadge.textContent = "Enviado ✔";
+                    navBadge.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500 text-white font-bold";
+
+                    confirmBox.className = "rounded-xl p-4 border border-emerald-400/40 bg-emerald-950/60 space-y-2 text-xs text-emerald-100";
+                    confirmBox.innerHTML = `
+                        <p class="font-extrabold text-sm text-emerald-300 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-lg"></i> ¡Envío Silencioso Completado!
+                        </p>
+                        <p>El archivo <strong class="font-mono text-white">${filenameHtml}</strong> se ha guardado automáticamente en la carpeta de Google Drive del profesor.</p>
+                        <p class="font-mono text-[11px] text-emerald-300 pt-1">Sello: ${sealStr}</p>
+                    `;
+                    confirmBox.classList.remove('hidden');
+
+                    openDriveModal(
+                        "¡Evaluación Enviada a Google Drive!",
+                        `Tu informe oficial (${filenameHtml}) se ha transmitido automáticamente a la carpeta del docente (1Uem37K6lL_PZaFLx-wGQqOHrq2EEpHE4) y se ha copiado un respaldo al portapapeles.`,
+                        sealStr
+                    );
+                } catch (err) {
+                    downloadEvaluationReport('html');
+                }
+            } else {
+                // MODO 2: Respaldo automático completo (Descarga HTML + Portapapeles + Apertura Carpeta Drive)
+                updateStep(90, "Descargando acta y abriendo Google Drive...");
+                downloadEvaluationReport('html');
+                await new Promise(r => setTimeout(r, 300));
+                window.open(GOOGLE_DRIVE_FOLDER_URL, '_blank', 'noopener,noreferrer');
+
+                updateStep(100, "¡Acta descargada y carpeta de Drive abierta!");
+                statusPill.textContent = "Entregando ✔";
+                statusPill.className = "text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+
+                const navBadge = document.getElementById('nav-send-badge');
+                navBadge.textContent = "Listo ✔";
+                navBadge.className = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500 text-white font-bold";
+
+                confirmBox.className = "rounded-xl p-4 border border-sky-400/40 bg-sky-950/60 space-y-2 text-xs text-sky-100";
+                confirmBox.innerHTML = `
+                    <p class="font-extrabold text-sm text-emerald-300 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-lg"></i> ¡Acta Descargada y Carpeta Abierta!
+                    </p>
+                    <p class="leading-relaxed">
+                        Se ha descargado <strong class="font-mono text-white">${filenameHtml}</strong> y se ha abierto la carpeta de Google Drive. Solo tienes que <strong>arrastrar el archivo descargado</strong> a esa carpeta.
+                    </p>
+                    <p class="font-mono text-[11px] text-sky-300 pt-1">Sello: ${sealStr}</p>
+                `;
+                confirmBox.classList.remove('hidden');
+
+                openDriveModal(
+                    "¡Informe Descargado y Carpeta Abierta!",
+                    `Se ha descargado el archivo <strong>${filenameHtml}</strong> en tu equipo, se ha copiado el acta al portapapeles y se ha abierto la carpeta de destino en Google Drive para que lo subas en un segundo.`,
+                    sealStr
+                );
+            }
+
+            btn.disabled = false;
+            btn.classList.remove('opacity-75', 'cursor-wait');
+            btnLabel.textContent = "Volver a Enviar Evaluación a Google Drive";
+        }
+
+        function openDriveModal(title, htmlBody, seal) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = htmlBody;
+            document.getElementById('modal-seal').textContent = seal;
+            document.getElementById('drive-modal').classList.remove('hidden');
+        }
+
+        function closeDriveModal() {
+            document.getElementById('drive-modal').classList.add('hidden');
+        }
+
+        // Panel Docente
+        function toggleTeacherConfig() {
+            const body = document.getElementById('teacher-config-body');
+            const chev = document.getElementById('teacher-config-chevron');
+            body.classList.toggle('hidden');
+            chev.classList.toggle('rotate-180');
+            document.getElementById('webhook-url-input').value = getActiveWebhookUrl();
+        }
+
+        function saveWebhookConfig() {
+            const val = document.getElementById('webhook-url-input').value.trim();
+            localStorage.setItem('ud03_apps_script_webhook', val);
+            const msg = document.getElementById('webhook-save-msg');
+            msg.textContent = val ? "✔ URL de Google Apps Script guardada. El envío será 100% silencioso." : "URL eliminada. Modo híbrido activo.";
+            msg.classList.remove('hidden');
+            refreshSendTabUI();
+        }
+
+        function generateStudentShareLink() {
+            const val = document.getElementById('webhook-url-input').value.trim();
+            if (!val) {
+                const msg = document.getElementById('webhook-save-msg');
+                msg.textContent = "⚠ Introduce primero la URL de tu Google Apps Script Web App.";
+                msg.className = "text-rose-600 font-bold";
+                msg.classList.remove('hidden');
+                return;
+            }
+            saveWebhookConfig();
+            const baseUrl = window.location.href.split('?')[0];
+            const shareUrl = `${baseUrl}?script=${encodeURIComponent(val)}`;
+            document.getElementById('student-share-link-input').value = shareUrl;
+            document.getElementById('student-share-link-box').classList.remove('hidden');
+        }
+
+        function copyStudentShareLink() {
+            const input = document.getElementById('student-share-link-input');
+            input.select();
+            document.execCommand('copy');
+            const btn = document.getElementById('copy-share-link-btn');
+            btn.textContent = "¡Copiado!";
+            setTimeout(() => { btn.textContent = "Copiar Enlace"; }, 2000);
+        }
+
+        function copyAppsScriptCode() {
+            const code = document.getElementById('gas-code-block').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            const btn = document.getElementById('copy-gas-btn');
+            btn.innerHTML = `<i class="fa-solid fa-check mr-1"></i> ¡Copiado!`;
+            setTimeout(() => {
+                btn.innerHTML = `<i class="fa-regular fa-copy mr-1"></i> Copiar Code.gs`;
+            }, 2000);
+        }
+
+        function buildReportText(d) {
+            let txt = `====================================================================\n`;
+            txt += `ACTA OFICIAL DE EVALUACIÓN - I.E.S. LA CAMPIÑA\n`;
+            txt += `Módulo: ${d.module}\n`;
+            txt += `Unidad: ${d.unit}\n`;
+            txt += `====================================================================\n\n`;
+            txt += `ALUMNO/A:          ${d.studentName}\n`;
+            txt += `CURSO / GRUPO:     ${d.group}\n`;
+            txt += `IDENTIFICADOR:     ${d.email}\n`;
+            txt += `FECHA Y HORA:      ${d.date}\n`;
+            txt += `CÓD. VERIFICACIÓN: ${d.verifyCode}\n\n`;
+            txt += `--------------------------------------------------------------------\n`;
+            txt += `RESULTADOS OBTENIDOS\n`;
+            txt += `--------------------------------------------------------------------\n`;
+            txt += `• Calificación Test Final: ${d.score} / ${d.totalQuestions} (${d.percent}%)\n`;
+            txt += `• Aciertos / Fallos:       ${d.score} aciertos | ${d.misses} fallos\n`;
+            txt += `• Casos Prácticos (Mód 4): ${d.casesSolved} / 5 resueltos\n`;
+            txt += `• Puntos XP Acumulados:    ${d.totalXP} XP\n`;
+            txt += `• Insignia Conseguida:     ${d.badge}\n\n`;
+            txt += `--------------------------------------------------------------------\n`;
+            txt += `DESGLOSE DE LAS 10 PREGUNTAS\n`;
+            txt += `--------------------------------------------------------------------\n`;
+            d.answers.forEach((a, idx) => {
+                txt += `\n${idx + 1}. ${a.question}\n`;
+                txt += `   - Respuesta marcada:  ${a.chosen} [${a.isCorrect ? 'CORRECTA' : 'INCORRECTA'}]\n`;
+                if (!a.isCorrect) {
+                    txt += `   - Respuesta correcta: ${a.correct}\n`;
+                }
+            });
+            return txt;
+        }
+
+        function buildReportHTML(d) {
+            const rowsHtml = d.answers.map((a, idx) => `
+                <tr style="border-bottom: 1px solid #e2e8f0; background-color: ${a.isCorrect ? '#f0fdf4' : '#fef2f2'};">
+                    <td style="padding: 10px; font-weight: bold; vertical-align: top;">${idx + 1}</td>
+                    <td style="padding: 10px; vertical-align: top;">
+                        <div style="font-weight: 600; color: #0f172a; margin-bottom: 4px;">${a.question}</div>
+                        <div style="font-size: 12px; color: ${a.isCorrect ? '#15803d' : '#b91c1c'};">
+                            Marcada: <strong>${a.chosen}</strong>
+                        </div>
+                        ${!a.isCorrect ? `<div style="font-size: 12px; color: #0284C7; margin-top: 2px;">Correcta: <strong>${a.correct}</strong></div>` : ''}
+                    </td>
+                    <td style="padding: 10px; text-align: center; font-weight: bold; color: ${a.isCorrect ? '#16a34a' : '#dc2626'}; vertical-align: top;">
+                        ${a.isCorrect ? '✔ OK' : '✘ FALLO'}
+                    </td>
+                </tr>
+            `).join('');
+
+            return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Evaluación UD.03 - ${d.studentName}</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #F8F7F4; color: #1e293b; padding: 24px; }
+  .sheet { max-width: 820px; margin: 0 auto; background: #ffffff; border: 2px solid #0F3D5E; border-radius: 14px; padding: 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+  .badge { background: #0F3D5E; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; background: #F8F7F4; padding: 16px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; }
+  .scores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; text-align: center; }
+  .score-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #fff; }
+  .score-val { font-size: 22px; font-weight: 800; color: #0284C7; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #0F3D5E; color: #fff; text-align: left; padding: 10px; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="header">
+      <div>
+        <span class="badge">I.E.S. LA CAMPIÑA · 1665 DASP</span>
+        <h1 style="margin: 8px 0 2px; font-size: 22px; color: #0F3D5E;">Acta Oficial de Evaluación · UD.03</h1>
+        <p style="margin: 0; font-size: 13px; color: #64748b;">Unidad Didáctica 03: Computación en la Nube</p>
+      </div>
+      <div style="text-align: right; font-family: monospace; font-size: 12px;">
+        <div><strong>Cód. Verificación:</strong></div>
+        <div style="color: #0284C7; font-weight: bold; font-size: 14px;">${d.verifyCode}</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div><strong>Alumno/a:</strong> ${d.studentName}</div>
+      <div><strong>Grupo:</strong> ${d.group}</div>
+      <div><strong>Fecha y hora:</strong> ${d.date}</div>
+      <div><strong>Insignia:</strong> ${d.badge}</div>
+    </div>
+
+    <div class="scores">
+      <div class="score-box"><div style="font-size:11px;color:#64748b;font-weight:bold;">NOTA FINAL</div><div class="score-val">${d.score} / 10</div></div>
+      <div class="score-box"><div style="font-size:11px;color:#64748b;font-weight:bold;">ACIERTOS / FALLOS</div><div class="score-val" style="color:#0f172a;">${d.score} / ${d.misses}</div></div>
+      <div class="score-box"><div style="font-size:11px;color:#64748b;font-weight:bold;">CASOS PRÁCTICOS</div><div class="score-val" style="color:#16a34a;">${d.casesSolved} / 5</div></div>
+      <div class="score-box"><div style="font-size:11px;color:#64748b;font-weight:bold;">PUNTOS XP</div><div class="score-val" style="color:#D97706;">${d.totalXP} XP</div></div>
+    </div>
+
+    <h3 style="font-size: 15px; margin-bottom: 10px; color: #0F3D5E;">Desglose de Respuestas del Cuestionario</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 40px;">#</th>
+          <th>Pregunta y Respuesta del Alumno</th>
+          <th style="width: 110px; text-align: center;">Estado</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  </div>
+</body>
+</html>`;
+        }
+
+        function downloadEvaluationReport(format) {
+            if (!lastEvaluationData) return;
+            const isHtml = format === 'html';
+            const content = isHtml ? buildReportHTML(lastEvaluationData) : buildReportText(lastEvaluationData);
+            const mime = isHtml ? 'text/html;charset=utf-8' : 'text/plain;charset=utf-8';
+            const ext = isHtml ? 'html' : 'txt';
+            const filename = `${lastEvaluationData.baseFilename}.${ext}`;
+
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function copyEvaluationSummary() {
+            if (!lastEvaluationData) return;
+            const summaryText = buildReportText(lastEvaluationData);
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = summaryText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+        }
+
+        function restartQuiz() {
+            currentQIndex = 0;
+            quizScore = 0;
+            userAnswers = [];
+            document.getElementById('quiz-result-card').classList.add('hidden');
+            document.getElementById('quiz-card').classList.add('hidden');
+            document.getElementById('quiz-student-setup').classList.remove('hidden');
+        }
+
+        window.onload = function() {
+            initScriptParameterFromUrl();
+            updatePayAsYouGo();
+            updateScalability();
+            renderPracticalCases();
+        };
+    </script>
+</body>
+</html>
